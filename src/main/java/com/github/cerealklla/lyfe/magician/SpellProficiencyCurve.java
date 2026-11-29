@@ -67,18 +67,48 @@ public final class SpellProficiencyCurve {
         return Math.clamp((double) progressThisLevel / PROGRESS_PER_LEVEL, 0.0, 1.0);
     }
 
-    /** Linearly interpolates {@link #BASE_MANA_COST} down to {@link #PROFICIENCY_END_MANA_COST} over 0..{@link #MAX_LEVEL}, clamped to the hard {@link #MIN_MANA_COST} floor. */
-    public static int manaCost(int level) {
-        double fraction = Math.max(0, Math.min(level, MAX_LEVEL)) / (double) MAX_LEVEL;
-        double raw = BASE_MANA_COST - (BASE_MANA_COST - PROFICIENCY_END_MANA_COST) * fraction;
+    /**
+     * One spell's own mana/cooldown curve: values at Proficiency 0 and at {@link #MAX_LEVEL}, linear
+     * between, always clamped to the shared hard floors above. Per-spell since 2026-11-29 (explicit
+     * user spec: "Chain Lightning: m 0: 20 mana, 6 second cd / m 25: 10 mana, 2.5 second cd"); Spark
+     * of Life keeps the original values.
+     */
+    private record Curve(double startMana, double endMana, double startCooldownSeconds, double endCooldownSeconds) {
+    }
+
+    private static final Curve SPARK_OF_LIFE_CURVE = new Curve(BASE_MANA_COST, PROFICIENCY_END_MANA_COST,
+            BASE_COOLDOWN_SECONDS, PROFICIENCY_END_COOLDOWN_SECONDS);
+    private static final Curve CHAIN_LIGHTNING_CURVE = new Curve(20, 10, 6.0, 2.5);
+
+    private static Curve curveFor(net.minecraft.resources.Identifier spellId) {
+        return SpellIds.CHAIN_LIGHTNING.equals(spellId) ? CHAIN_LIGHTNING_CURVE : SPARK_OF_LIFE_CURVE;
+    }
+
+    private static double fraction(int level) {
+        return Math.max(0, Math.min(level, MAX_LEVEL)) / (double) MAX_LEVEL;
+    }
+
+    /** {@code spellId}'s mana cost at {@code level}, clamped to the hard {@link #MIN_MANA_COST} floor. */
+    public static int manaCost(net.minecraft.resources.Identifier spellId, int level) {
+        Curve c = curveFor(spellId);
+        double raw = c.startMana() - (c.startMana() - c.endMana()) * fraction(level);
         return Math.max(MIN_MANA_COST, (int) Math.round(raw));
     }
 
-    /** Linearly interpolates {@link #BASE_COOLDOWN_SECONDS} down to {@link #PROFICIENCY_END_COOLDOWN_SECONDS} over 0..{@link #MAX_LEVEL}, clamped to the hard {@link #MIN_COOLDOWN_SECONDS} floor. */
+    /** {@code spellId}'s own cooldown at {@code level}, clamped to the hard {@link #MIN_COOLDOWN_SECONDS} floor. */
+    public static int cooldownTicks(net.minecraft.resources.Identifier spellId, int level) {
+        Curve c = curveFor(spellId);
+        double raw = c.startCooldownSeconds() - (c.startCooldownSeconds() - c.endCooldownSeconds()) * fraction(level);
+        return (int) Math.round(Math.max(MIN_COOLDOWN_SECONDS, raw) * 20.0);
+    }
+
+    /** Spark of Life's mana cost -- kept for its existing callers. */
+    public static int manaCost(int level) {
+        return manaCost(SpellIds.SPARK_OF_LIFE, level);
+    }
+
+    /** Spark of Life's cooldown -- kept for its existing callers. */
     public static int cooldownTicks(int level) {
-        double fraction = Math.max(0, Math.min(level, MAX_LEVEL)) / (double) MAX_LEVEL;
-        double raw = BASE_COOLDOWN_SECONDS - (BASE_COOLDOWN_SECONDS - PROFICIENCY_END_COOLDOWN_SECONDS) * fraction;
-        double seconds = Math.max(MIN_COOLDOWN_SECONDS, raw);
-        return (int) Math.round(seconds * 20.0);
+        return cooldownTicks(SpellIds.SPARK_OF_LIFE, level);
     }
 }

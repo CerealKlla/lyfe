@@ -60,8 +60,8 @@ public final class SpellsTab implements NuclyusMenu {
         for (Identifier spellId : SpellIds.ALL) {
             int progress = data.progress(spellId);
             int level = SpellProficiencyCurve.levelForProgress(progress);
-            int manaCost = SpellProficiencyCurve.manaCost(level);
-            double cooldownSeconds = SpellProficiencyCurve.cooldownTicks(level) / 20.0;
+            int manaCost = SpellProficiencyCurve.manaCost(spellId, level);
+            double cooldownSeconds = SpellProficiencyCurve.cooldownTicks(spellId, level) / 20.0;
             String detail;
             if (com.github.cerealklla.lyfe.magician.SpellIds.CHAIN_LIGHTNING.equals(spellId)) {
                 detail = String.format(Locale.ROOT, " %.1f damage, %d bounce(s). Cast by shift+right-clicking a Focus that grants it.",

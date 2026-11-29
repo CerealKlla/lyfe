@@ -56,7 +56,7 @@ public final class SpellCasting {
         if (cooldowns.isOnCooldown(spellId, now) || cooldowns.isGloballyOnCooldown(now)) {
             return false;
         }
-        return Lyfe.getCurrentMana(caster) >= SpellProficiencyCurve.manaCost(proficiencyLevel(caster, spellId));
+        return Lyfe.getCurrentMana(caster) >= SpellProficiencyCurve.manaCost(spellId, proficiencyLevel(caster, spellId));
     }
 
     /**
@@ -115,7 +115,7 @@ public final class SpellCasting {
         switch (result) {
             case SUCCESS -> {
                 // Cosmetic only -- casting is enforced by SpellCooldowns, not vanilla's cooldown map.
-                int cooldownTicks = SpellProficiencyCurve.cooldownTicks(proficiencyLevel(player, spellId));
+                int cooldownTicks = SpellProficiencyCurve.cooldownTicks(spellId, proficiencyLevel(player, spellId));
                 player.getCooldowns().addCooldown(player.getItemInHand(hand), cooldownTicks);
                 return InteractionResult.SUCCESS;
             }

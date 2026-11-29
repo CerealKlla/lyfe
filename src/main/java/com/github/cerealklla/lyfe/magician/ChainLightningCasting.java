@@ -95,10 +95,10 @@ public final class ChainLightningCasting {
             return SparkOfLifeCasting.CastResult.NO_TARGET;
         }
         int level0 = SpellCasting.proficiencyLevel(caster, SpellIds.CHAIN_LIGHTNING);
-        if (!Lyfe.spendMana(caster, SpellProficiencyCurve.manaCost(level0))) {
+        if (!Lyfe.spendMana(caster, SpellProficiencyCurve.manaCost(SpellIds.CHAIN_LIGHTNING, level0))) {
             return SparkOfLifeCasting.CastResult.NOT_ENOUGH_MANA;
         }
-        cooldowns.startCooldown(SpellIds.CHAIN_LIGHTNING, now, SpellProficiencyCurve.cooldownTicks(level0));
+        cooldowns.startCooldown(SpellIds.CHAIN_LIGHTNING, now, SpellProficiencyCurve.cooldownTicks(SpellIds.CHAIN_LIGHTNING, level0));
         cooldowns.startGlobalCooldown(now, CastingSpeed.ticksFor(caster));
 
         Chain chain = new Chain(level, caster, ChainLightningMath.startingDamage(level0, 0.0F),

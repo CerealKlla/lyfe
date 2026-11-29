@@ -37,6 +37,17 @@ class ChainLightningMathTest {
     }
 
     @Test
+    void chainLightningHasItsOwnManaAndCooldownCurve() {
+        assertEquals(20, SpellProficiencyCurve.manaCost(SpellIds.CHAIN_LIGHTNING, 0));
+        assertEquals(10, SpellProficiencyCurve.manaCost(SpellIds.CHAIN_LIGHTNING, 25));
+        assertEquals(120, SpellProficiencyCurve.cooldownTicks(SpellIds.CHAIN_LIGHTNING, 0));
+        assertEquals(50, SpellProficiencyCurve.cooldownTicks(SpellIds.CHAIN_LIGHTNING, 25));
+        // Spark of Life unchanged.
+        assertEquals(16, SpellProficiencyCurve.manaCost(SpellIds.SPARK_OF_LIFE, 0));
+        assertEquals(60, SpellProficiencyCurve.cooldownTicks(SpellIds.SPARK_OF_LIFE, 25));
+    }
+
+    @Test
     void pickPrefersNearestUnshockedThenNearestShockedThenSelf() {
         Set<String> shocked = Set.of("a", "c");
         assertEquals("b", ChainLightningMath.pickNext(List.of("a", "b", "c"), shocked::contains, "self"));
