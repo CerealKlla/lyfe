@@ -40,10 +40,7 @@ public final class ClientSpellProficiencyBarState {
 
     /** Mirrors {@code menu.client.SpellsTab#displayName} -- same small switch, kept local since this is the only other place a spell's name is ever shown outside that menu. */
     private static String displayNameFor(Identifier spellId) {
-        return switch (spellId.getPath()) {
-            case "spark_of_life" -> "Spark of Life";
-            default -> spellId.getPath();
-        };
+        return com.github.cerealklla.lyfe.magician.SpellIds.displayName(spellId);
     }
 
     public static void tick() {

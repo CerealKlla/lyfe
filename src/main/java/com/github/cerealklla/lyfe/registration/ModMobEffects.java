@@ -38,6 +38,11 @@ public final class ModMobEffects {
             "summoning_sickness",
             () -> new SummoningSicknessMobEffect(MobEffectCategory.HARMFUL, 0x4B2E5A));
 
+    // Chain Lightning's "Shocked" debuff (design doc Section 29, 2026-11-29) -- see ShockedMobEffect's own doc.
+    public static final DeferredHolder<MobEffect, com.github.cerealklla.lyfe.magician.ShockedMobEffect> SHOCKED = MOB_EFFECTS.register(
+            "shocked",
+            () -> new com.github.cerealklla.lyfe.magician.ShockedMobEffect(MobEffectCategory.HARMFUL, 0x9FD8FF));
+
     // Shipwreck-proximity buff (design doc Section 28, 2026-10-24) -- see ShipwreckMobEffect's own doc.
     public static final DeferredHolder<MobEffect, ShipwreckMobEffect> SHIPWRECK = MOB_EFFECTS.register(
             "shipwreck",

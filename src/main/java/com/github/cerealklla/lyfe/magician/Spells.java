@@ -9,7 +9,13 @@ public final class Spells {
     public static final Spell SPARK_OF_LIFE = new Spell(SpellIds.SPARK_OF_LIFE,
             List.of(SpellEffects.HEAL_ORGANIC_ALLY_LIFE, SpellEffects.DAMAGE_ENEMY_ORGANIC_LIFE));
 
-    public static final Map<net.minecraft.resources.Identifier, Spell> ALL = Map.of(SPARK_OF_LIFE.id(), SPARK_OF_LIFE);
+    /** Damage-only -- has no ALLY effect, so it can never be picked to heal (see {@link SpellCasting#pickSpellFor}). */
+    public static final Spell CHAIN_LIGHTNING = new Spell(SpellIds.CHAIN_LIGHTNING,
+            List.of(SpellEffects.DAMAGE_ENEMY_LIGHTNING));
+
+    public static final Map<net.minecraft.resources.Identifier, Spell> ALL = Map.of(
+            SPARK_OF_LIFE.id(), SPARK_OF_LIFE,
+            CHAIN_LIGHTNING.id(), CHAIN_LIGHTNING);
 
     private Spells() {
     }

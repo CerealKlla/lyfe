@@ -129,26 +129,6 @@ public final class NatureStaffItem extends Item {
         if (level.isClientSide()) {
             return InteractionResult.CONSUME;
         }
-        SparkOfLifeCasting.CastResult result = SparkOfLifeCasting.attemptCast(player);
-        switch (result) {
-            case SUCCESS -> {
-                int cooldownTicks = SpellProficiencyCurve.cooldownTicks(SparkOfLifeCasting.proficiencyLevel(player));
-                // Cosmetic only -- the hotbar swipe. Casting is already fully enforced above via
-                // magician.SpellCooldowns; nothing here depends on vanilla's own cooldown map.
-                player.getCooldowns().addCooldown(player.getItemInHand(hand), cooldownTicks);
-                return InteractionResult.SUCCESS;
-            }
-            case ON_COOLDOWN -> {
-                player.sendSystemMessage(Component.literal("Spark of Life is still on cooldown."));
-                return InteractionResult.FAIL;
-            }
-            case NOT_ENOUGH_MANA -> {
-                player.sendSystemMessage(Component.literal("Not enough mana to cast Spark of Life."));
-                return InteractionResult.FAIL;
-            }
-            default -> {
-                return InteractionResult.FAIL;
-            }
-        }
+        return SpellCasting.castFromItem(player, hand, SpellIds.SPARK_OF_LIFE);
     }
 }

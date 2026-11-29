@@ -37,6 +37,28 @@ public final class SpellEffects {
             (self, caster, target, magnitude, directCause) -> TaggedEffectDamage.receiveDamage(target,
                     target.damageSources().indirectMagic(directCause, caster), self.combinedTags(), magnitude));
 
+    /**
+     * Chain Lightning's only effect (design doc Section 29). No {@code damage_organic} tag -- lightning
+     * isn't a life-magic effect, so unlike Spark of Life it is NOT hard-blocked against non-organic
+     * targets; the {@code lightning} affinity has no {@code combat.TagEffectivenessTable} entry yet
+     * (100% against everything), it's there so a future weakness/resistance or Rune can key off it.
+     *
+     * <p>{@code directCause} is {@code null} here (a lightning arc has no projectile entity) -- the
+     * caster is still the causing entity, so player attribution (kill credit, Terrytories' Friendly
+     * immunity, Huntsman) all work, while {@code getDirectEntity() != caster} keeps it from reading as
+     * a melee swing -- the exact bug {@link #DAMAGE_ENEMY_ORGANIC_LIFE}'s doc describes. The target's
+     * hurt-invulnerability window is cleared first: bounces are 10 ticks apart, inside vanilla's
+     * 20-tick window, so a re-strike on the same target would otherwise be reduced or dropped.
+     */
+    public static final SpellEffect DAMAGE_ENEMY_LIGHTNING = new SpellEffect(
+            "damage_enemy_lightning", SpellEffect.TargetList.ENEMY,
+            Set.of(), Set.of("lightning"), "damaged",
+            (self, caster, target, magnitude, directCause) -> {
+                target.invulnerableTime = 0;
+                return TaggedEffectDamage.receiveDamage(target,
+                        target.damageSources().indirectMagic(directCause, caster), self.combinedTags(), magnitude);
+            });
+
     private SpellEffects() {
     }
 }

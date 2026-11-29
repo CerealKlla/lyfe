@@ -450,3 +450,16 @@ boot-smoke-test clean. **Not yet live-tested.**
 request. `craft.MaterialPool#TIER_GENERIC_ITEMS`'s Tier 0 entry dropped `flint` (kept:
 `stick`/`wheat_seeds`/`string`), lowering the combined generic items+groups tally one under its
 10-entry budget. `./gradlew build`/`test` green.
+
+**Chain Lightning, the second spell, built and deployed 2026-11-29** (see
+[context/design-document.md](context/design-document.md) Section 29,
+[context/classes/ChainLightning.md](context/classes/ChainLightning.md)) -- user answered the
+2026-10-31 open questions and asked for build + deploy in one go. Instant strike on the crosshair
+enemy, then 1 + mastery/5 bounces 0.5 s apart to the nearest enemy within 5 blocks, 5%/bounce falloff
+floored at 60%, a new "Shocked" debuff (bounces prefer un-Shocked targets; a bounce onto a Shocked one
+consumes it for +1 heart). Small particle arc + quiet local crackle, never vanilla lightning. Obtained
+via a Tier 3+ Focus's existing rolled-spell slot. New spell-generic `magician.SpellCasting`
+dispatcher (also fixes Focus always casting Spark of Life regardless of its rolled spell) and three new
+`api.Lyfe` methods so Settlemynts' Guards cast any spell they hold. Unspecified points decided during
+the build are listed in Section 29.3 for correction. 4 new unit tests (`ChainLightningMathTest`),
+whole-suite rebuild + `runServer` boot-smoke-test clean. **Not yet live-tested.**

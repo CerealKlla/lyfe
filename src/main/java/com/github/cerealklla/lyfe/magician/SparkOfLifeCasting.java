@@ -56,7 +56,9 @@ public final class SparkOfLifeCasting {
 
     /** Why a cast did or didn't happen -- a player caster uses this for chat feedback; an NPC goal only cares about {@link #SUCCESS} vs. anything else (falls back to melee either way). */
     public enum CastResult {
-        SUCCESS, ON_COOLDOWN, NOT_ENOUGH_MANA
+        SUCCESS, ON_COOLDOWN, NOT_ENOUGH_MANA,
+        /** Chain Lightning only (added 2026-11-29): nothing it can strike under the crosshair -- nothing spent, no cooldown started. */
+        NO_TARGET
     }
 
     private SparkOfLifeCasting() {
@@ -64,11 +66,7 @@ public final class SparkOfLifeCasting {
 
     /** NPCs always read Proficiency as a flat 1 (explicit spec) -- no tracked state exists for them at all. */
     public static int proficiencyLevel(LivingEntity caster) {
-        if (caster instanceof ServerPlayer player) {
-            int progress = player.getData(ModAttachments.PLAYER_SPELL_PROFICIENCY).progress(SpellIds.SPARK_OF_LIFE);
-            return SpellProficiencyCurve.levelForProgress(progress);
-        }
-        return 1;
+        return SpellCasting.proficiencyLevel(caster, SpellIds.SPARK_OF_LIFE);
     }
 
     /**

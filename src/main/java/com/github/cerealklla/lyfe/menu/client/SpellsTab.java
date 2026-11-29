@@ -62,9 +62,16 @@ public final class SpellsTab implements NuclyusMenu {
             int level = SpellProficiencyCurve.levelForProgress(progress);
             int manaCost = SpellProficiencyCurve.manaCost(level);
             double cooldownSeconds = SpellProficiencyCurve.cooldownTicks(level) / 20.0;
+            String detail;
+            if (com.github.cerealklla.lyfe.magician.SpellIds.CHAIN_LIGHTNING.equals(spellId)) {
+                detail = String.format(Locale.ROOT, " %.1f damage, %d bounce(s). Cast by shift+right-clicking a Focus that grants it.",
+                        com.github.cerealklla.lyfe.magician.ChainLightningMath.startingDamage(level, 0.0F),
+                        com.github.cerealklla.lyfe.magician.ChainLightningMath.bounces(level, 0));
+            } else {
+                detail = " Cast by right-clicking a Nature Staff.";
+            }
             Component tooltip = Component.literal(String.format(Locale.ROOT,
-                    "%s -- %d mana, %.1fs cooldown. Cast by right-clicking a Nature Staff.",
-                    displayName(spellId), manaCost, cooldownSeconds));
+                    "%s -- %d mana, %.1fs cooldown.", displayName(spellId), manaCost, cooldownSeconds) + detail);
             built.add(new Row(displayName(spellId), level, SpellProficiencyCurve.MAX_LEVEL, tooltip));
         }
         rows = built;
@@ -72,10 +79,7 @@ public final class SpellsTab implements NuclyusMenu {
     }
 
     private static String displayName(Identifier spellId) {
-        return switch (spellId.getPath()) {
-            case "spark_of_life" -> "Spark of Life";
-            default -> spellId.getPath();
-        };
+        return SpellIds.displayName(spellId);
     }
 
     @Override

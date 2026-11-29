@@ -126,8 +126,11 @@ public final class FocusItem extends Item {
         if (data.grantedSpellId().isPresent()) {
             // Same two-line style as NatureStaffItem's own tooltip (explicit user request, 2026-10-21:
             // "Focus' description for the spell should be the same style as the Nature Staff's").
-            builder.accept(Component.literal("Shift+Right-click: Cast Spark of Life").withStyle(ChatFormatting.AQUA));
-            builder.accept(Component.literal("Fires a bolt of light -- heals an ally or damages an enemy on hit.").withStyle(ChatFormatting.GRAY));
+            net.minecraft.resources.Identifier spellId = data.grantedSpellId().get();
+            builder.accept(Component.literal("Shift+Right-click: Cast " + SpellIds.displayName(spellId)).withStyle(ChatFormatting.AQUA));
+            builder.accept(Component.literal(SpellIds.CHAIN_LIGHTNING.equals(spellId)
+                    ? "Strikes the enemy in your sights, then arcs to nearby enemies."
+                    : "Fires a bolt of light -- heals an ally or damages an enemy on hit.").withStyle(ChatFormatting.GRAY));
         }
         if (!stack.has(ModItems.ACTIVE_RUNEWORD_NAME.get())) {
             com.github.cerealklla.lyfe.socket.SocketData socketData =
@@ -172,24 +175,6 @@ public final class FocusItem extends Item {
         if (level.isClientSide()) {
             return InteractionResult.CONSUME;
         }
-        SparkOfLifeCasting.CastResult result = SparkOfLifeCasting.attemptCast(player);
-        switch (result) {
-            case SUCCESS -> {
-                int cooldownTicks = SpellProficiencyCurve.cooldownTicks(SparkOfLifeCasting.proficiencyLevel(player));
-                player.getCooldowns().addCooldown(player.getItemInHand(hand), cooldownTicks);
-                return InteractionResult.SUCCESS;
-            }
-            case ON_COOLDOWN -> {
-                player.sendSystemMessage(Component.literal("Spark of Life is still on cooldown."));
-                return InteractionResult.FAIL;
-            }
-            case NOT_ENOUGH_MANA -> {
-                player.sendSystemMessage(Component.literal("Not enough mana to cast Spark of Life."));
-                return InteractionResult.FAIL;
-            }
-            default -> {
-                return InteractionResult.FAIL;
-            }
-        }
+        return SpellCasting.castFromItem(player, hand, data.grantedSpellId().get());
     }
 }

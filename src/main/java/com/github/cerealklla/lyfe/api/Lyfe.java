@@ -695,6 +695,33 @@ public final class Lyfe {
     }
 
     /**
+     * Spell-generic NPC casting (added 2026-11-29 with Chain Lightning, design doc Section 29):
+     * whether any spell {@code caster}'s held items grant (mainhand Nature Staff, offhand Focus)
+     * could affect {@code target} at all -- ignoring cooldown/mana. An ally can only match a spell
+     * that heals, an enemy only one that damages, so this doubles as "can I heal this ally" and
+     * "can I attack this enemy" for {@code GuardSpellCastGoal}'s target filters.
+     */
+    public static boolean canAnySpellAffect(net.minecraft.world.entity.LivingEntity caster, net.minecraft.world.entity.LivingEntity target) {
+        return com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, false).isPresent();
+    }
+
+    /** As {@link #canAnySpellAffect}, but only counting spells that are off cooldown with enough mana right now. */
+    public static boolean canCastAnySpellOn(net.minecraft.world.entity.LivingEntity caster, net.minecraft.world.entity.LivingEntity target) {
+        return com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, true).isPresent();
+    }
+
+    /**
+     * Casts the best ready spell at {@code target} (see {@code magician.SpellCasting}'s class doc for
+     * the pick order) -- returns whether something actually fired. Spark of Life still fires along the
+     * caster's current look direction, so the caller aims first exactly as it always has.
+     */
+    public static boolean attemptCastAnySpellOn(net.minecraft.world.entity.LivingEntity caster, net.minecraft.world.entity.LivingEntity target) {
+        var spell = com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, true);
+        return spell.isPresent() && com.github.cerealklla.lyfe.magician.SpellCasting.attemptCast(caster, spell.get(), target)
+                == com.github.cerealklla.lyfe.magician.SparkOfLifeCasting.CastResult.SUCCESS;
+    }
+
+    /**
      * Binds {@code player}'s Recallcinite Totem to {@code pos} directly -- for Arryval's new-player
      * starting-settlement feature, which already knows {@code pos} is a real, valid plot and doesn't
      * need the player to be physically standing there first. Wraps the same real logic {@code
