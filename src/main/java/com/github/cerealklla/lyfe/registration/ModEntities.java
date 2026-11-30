@@ -39,6 +39,13 @@ public final class ModEntities {
             MobCategory.MISC,
             builder -> builder.sized(0.25f, 0.25f));
 
+    // Fireball's spell projectile (design doc Section 31) -- same shape as Spark of Life's.
+    public static final DeferredHolder<EntityType<?>, EntityType<com.github.cerealklla.lyfe.magician.FireballProjectile>> FIREBALL_PROJECTILE = ENTITIES.registerEntityType(
+            "fireball_projectile",
+            com.github.cerealklla.lyfe.magician.FireballProjectile::new,
+            MobCategory.MISC,
+            builder -> builder.sized(0.3125f, 0.3125f));
+
     // Shipwreck-proximity buff marker (design doc Section 28, 2026-10-24) -- a permanent, invisible
     // Pingable entity placed once per naturally-discovered Shipwreck. Default clientTrackingRange
     // (5 chunks/80 blocks) comfortably covers the marker's own 15-block ping range.

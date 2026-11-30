@@ -175,10 +175,13 @@ public final class ShopSeedCatalogs {
         // plot of any age was ever going to list/auto-craft it, same shape as the ranged-weapon loop
         // above (its own small ladder, not an EquipmentTierLadder.ToolType, so it can't fall out of
         // that loop automatically). Priced the same as a sword at the matching tier.
-        for (int tier = NatureStaffLadder.MIN_TIER; tier <= Math.min(maxTier, NatureStaffLadder.MAX_TIER); tier++) {
-            Identifier itemId = NatureStaffLadder.itemId(tier);
-            listings.add(SeedListing.ofResource(ShopResource.ofItem(itemId), SWORD_PRICE_PER_TIER * Math.max(1, tier), EQUIPMENT_STOCK));
-            notes.add(ResearchNoteItem.createFor(itemId, tier));
+        // Every StaffKind (Spark/Ember added 2026-11-29) -- see NatureStaffLadder's doc on catalog gaps.
+        for (com.github.cerealklla.lyfe.craft.StaffKind kind : com.github.cerealklla.lyfe.craft.StaffKind.values()) {
+            for (int tier = NatureStaffLadder.MIN_TIER; tier <= Math.min(maxTier, NatureStaffLadder.MAX_TIER); tier++) {
+                Identifier itemId = NatureStaffLadder.itemId(kind, tier);
+                listings.add(SeedListing.ofResource(ShopResource.ofItem(itemId), SWORD_PRICE_PER_TIER * Math.max(1, tier), EQUIPMENT_STOCK));
+                notes.add(ResearchNoteItem.createFor(itemId, tier));
+            }
         }
         // Focus (added 2026-10-21, design doc Section 25) -- same "own small ladder, needs its own
         // explicit loop" shape as Nature Staff just above (its own small ladder, not an

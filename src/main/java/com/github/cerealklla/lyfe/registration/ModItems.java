@@ -17,6 +17,7 @@ import com.github.cerealklla.lyfe.cook.RecipeNoteTarget;
 import com.github.cerealklla.lyfe.knowledge.KnowledgeReference;
 import com.github.cerealklla.lyfe.craft.FocusLadder;
 import com.github.cerealklla.lyfe.craft.NatureStaffLadder;
+import com.github.cerealklla.lyfe.craft.StaffKind;
 import com.github.cerealklla.lyfe.magician.FocusData;
 import com.github.cerealklla.lyfe.magician.FocusItem;
 import com.github.cerealklla.lyfe.magician.NatureStaffItem;
@@ -300,6 +301,59 @@ public final class ModItems {
     public static final DeferredItem<NatureStaffItem> NATURE_STAFF_T5 = ITEMS.register(
             "nature_staff_t5",
             id -> new NatureStaffItem(5, new Item.Properties()
+                    .durability(NatureStaffLadder.material(5).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+
+    // Spark Staff and Ember Staff, 5 tiers each (design doc Section 31.2, 2026-11-29) -- Nature Staff
+    // copies that always grant Chain Lightning / Fireball. See craft.StaffKind.
+    public static final DeferredItem<NatureStaffItem> SPARK_STAFF_T1 = ITEMS.register(
+            "spark_staff_t1",
+            id -> new NatureStaffItem(StaffKind.SPARK, 1, new Item.Properties()
+                    .durability(NatureStaffLadder.material(1).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> SPARK_STAFF_T2 = ITEMS.register(
+            "spark_staff_t2",
+            id -> new NatureStaffItem(StaffKind.SPARK, 2, new Item.Properties()
+                    .durability(NatureStaffLadder.material(2).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> SPARK_STAFF_T3 = ITEMS.register(
+            "spark_staff_t3",
+            id -> new NatureStaffItem(StaffKind.SPARK, 3, new Item.Properties()
+                    .durability(NatureStaffLadder.material(3).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> SPARK_STAFF_T4 = ITEMS.register(
+            "spark_staff_t4",
+            id -> new NatureStaffItem(StaffKind.SPARK, 4, new Item.Properties()
+                    .durability(NatureStaffLadder.material(4).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> SPARK_STAFF_T5 = ITEMS.register(
+            "spark_staff_t5",
+            id -> new NatureStaffItem(StaffKind.SPARK, 5, new Item.Properties()
+                    .durability(NatureStaffLadder.material(5).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> EMBER_STAFF_T1 = ITEMS.register(
+            "ember_staff_t1",
+            id -> new NatureStaffItem(StaffKind.EMBER, 1, new Item.Properties()
+                    .durability(NatureStaffLadder.material(1).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> EMBER_STAFF_T2 = ITEMS.register(
+            "ember_staff_t2",
+            id -> new NatureStaffItem(StaffKind.EMBER, 2, new Item.Properties()
+                    .durability(NatureStaffLadder.material(2).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> EMBER_STAFF_T3 = ITEMS.register(
+            "ember_staff_t3",
+            id -> new NatureStaffItem(StaffKind.EMBER, 3, new Item.Properties()
+                    .durability(NatureStaffLadder.material(3).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> EMBER_STAFF_T4 = ITEMS.register(
+            "ember_staff_t4",
+            id -> new NatureStaffItem(StaffKind.EMBER, 4, new Item.Properties()
+                    .durability(NatureStaffLadder.material(4).durability())
+                    .setId(ResourceKey.create(Registries.ITEM, id))));
+    public static final DeferredItem<NatureStaffItem> EMBER_STAFF_T5 = ITEMS.register(
+            "ember_staff_t5",
+            id -> new NatureStaffItem(StaffKind.EMBER, 5, new Item.Properties()
                     .durability(NatureStaffLadder.material(5).durability())
                     .setId(ResourceKey.create(Registries.ITEM, id))));
 

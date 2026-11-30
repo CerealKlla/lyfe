@@ -463,3 +463,12 @@ dispatcher (also fixes Focus always casting Spark of Life regardless of its roll
 `api.Lyfe` methods so Settlemynts' Guards cast any spell they hold. Unspecified points decided during
 the build are listed in Section 29.3 for correction. 4 new unit tests (`ChainLightningMathTest`),
 whole-suite rebuild + `runServer` boot-smoke-test clean. **Not yet live-tested.**
+
+**Fireball, Spark Staff, Ember Staff; item Tier now affects every spell, 2026-11-29** (see
+[context/design-document.md](context/design-document.md) Sections 30-31) -- third spell (gravity
+fireball, Tier + 4 HP, 2 s burn, lights struck wood, never breaks blocks) plus two Nature Staff copies
+(`craft.StaffKind`: Spark Staff -> Chain Lightning, Ember Staff -> Fireball) with their own recipes.
+`SpellCasting#grantingTier` feeds every spell its granting item's Tier (staff or Focus, no assumed
+minimum) -- fixes Spark of Life ignoring a Focus's Tier. NPCs now try mainhand then offhand spells.
+Allay spell AI limited to Spark-of-Life items. Spell Aspects (Section 30) designed, not built.
+`./gradlew build`/`test` green, whole-suite `runServer` boot-smoke-test clean. **Not yet live-tested.**

@@ -391,6 +391,9 @@ public class LyfeModClient {
         // Dust via vanilla's own ThrownItemRenderer, no new client rendering code needed.
         event.registerEntityRenderer(ModEntities.SPARK_OF_LIFE_PROJECTILE.get(),
                 context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.5F, true));
+        // Fireball -- a vanilla Fire Charge, full-bright (design doc Section 31).
+        event.registerEntityRenderer(ModEntities.FIREBALL_PROJECTILE.get(),
+                context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.75F, true));
 
         // Shipwreck-proximity buff marker (design doc Section 28) -- always renders as nothing
         // visible (Blocks.BARRIER), by design.

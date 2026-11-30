@@ -39,18 +39,12 @@ public final class SparkOfLifeCasting {
     private static final float LAUNCH_INACCURACY = 0.0F; // Perfectly accurate -- a deliberate heal/damage spell, not a spread weapon.
 
     /**
-     * The launch speed for whichever Nature Staff Tier {@code caster} is currently casting with --
-     * resolved from their own held mainhand item (the only way a cast can happen at all, for either
-     * a player or an NPC caster), rather than threading a new parameter through every call site.
-     * Falls back to Tier 1's own speed if the mainhand item somehow isn't resolvable as a Nature
-     * Staff at all (shouldn't normally happen -- defensive only).
+     * The launch speed for the Tier of whatever item grants {@code caster} Spark of Life -- a Nature
+     * Staff OR a Focus (fixed 2026-11-29, user-approved: it used to read only a mainhand Nature Staff, so
+     * a Focus-cast Spark of Life always hit at Tier 1). See {@link SpellCasting#grantingTier}.
      */
     private static float launchSpeedFor(LivingEntity caster) {
-        Identifier itemId = BuiltInRegistries.ITEM.getKey(caster.getMainHandItem().getItem());
-        int tier = NatureStaffLadder.tierOfItem(itemId);
-        if (tier < NatureStaffLadder.MIN_TIER) {
-            tier = NatureStaffLadder.MIN_TIER;
-        }
+        int tier = SpellCasting.grantingTier(caster, SpellIds.SPARK_OF_LIFE);
         return BASE_LAUNCH_SPEED + (tier - NatureStaffLadder.MIN_TIER) * SPEED_INCREMENT_PER_TIER;
     }
 
@@ -100,6 +94,7 @@ public final class SparkOfLifeCasting {
         // live (decaying) flight velocity at impact. See SparkOfLifeProjectile#fixedDamage's own doc:
         // explicit user correction, 2026-10-22, "spells should not lose damage as they fly."
         projectile.setDamage((int) Math.ceil(launchSpeed * SparkOfLifeProjectile.BASE_DAMAGE));
+        projectile.setHeal(SpellEffects.sparkOfLifeHeal(SpellCasting.grantingTier(caster, SpellIds.SPARK_OF_LIFE)));
         projectile.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0.0F, launchSpeed, LAUNCH_INACCURACY);
         level.addFreshEntity(projectile);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),

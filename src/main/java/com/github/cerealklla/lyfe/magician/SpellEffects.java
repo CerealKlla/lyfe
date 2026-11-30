@@ -11,12 +11,15 @@ import com.github.cerealklla.lyfe.combat.TaggedEffectDamage;
  */
 public final class SpellEffects {
 
-    private static final float HEAL_AMOUNT = 2.0F; // 1 heart, same as Spark of Life's original fixed heal.
+    /** Spark of Life's heal at item Tier {@code tier}: 2 HP at Tier 1, +0.5 per Tier (design doc Section 31.1). Any Tier is accepted, not just 1-5. */
+    public static float sparkOfLifeHeal(int tier) {
+        return 2.0F + 0.5F * (tier - 1);
+    }
 
     public static final SpellEffect HEAL_ORGANIC_ALLY_LIFE = new SpellEffect(
             "heal_organic_ally_life", SpellEffect.TargetList.ALLY,
             Set.of("heal_organic"), Set.of("life"), "healed",
-            (self, caster, target, magnitude, directCause) -> TaggedEffectDamage.receiveHeal(target, self.combinedTags(), HEAL_AMOUNT));
+            (self, caster, target, magnitude, directCause) -> TaggedEffectDamage.receiveHeal(target, self.combinedTags(), magnitude));
 
     /**
      * Real bug fix, 2026-10-30 -- live report: casting Spark of Life was both damaging the caster's
@@ -58,6 +61,18 @@ public final class SpellEffects {
                 return TaggedEffectDamage.receiveDamage(target,
                         target.damageSources().indirectMagic(directCause, caster), self.combinedTags(), magnitude);
             });
+
+    /**
+     * Fireball's only effect (design doc Section 31). Like Chain Lightning, no {@code damage_organic}
+     * restriction; {@code fire} affinity has no {@code TagEffectivenessTable} entry yet. Caster-attributed
+     * with the projectile as the direct entity, same shape as Spark of Life's. The fixed 2-second burn is
+     * applied separately by {@code FireballProjectile} as vanilla fire (fire-immune mobs ignore it as usual).
+     */
+    public static final SpellEffect DAMAGE_ENEMY_FIRE = new SpellEffect(
+            "damage_enemy_fire", SpellEffect.TargetList.ENEMY,
+            Set.of(), Set.of("fire"), "damaged",
+            (self, caster, target, magnitude, directCause) -> TaggedEffectDamage.receiveDamage(target,
+                    target.damageSources().indirectMagic(directCause, caster), self.combinedTags(), magnitude));
 
     private SpellEffects() {
     }

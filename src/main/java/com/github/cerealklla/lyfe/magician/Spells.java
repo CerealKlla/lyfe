@@ -13,9 +13,14 @@ public final class Spells {
     public static final Spell CHAIN_LIGHTNING = new Spell(SpellIds.CHAIN_LIGHTNING,
             List.of(SpellEffects.DAMAGE_ENEMY_LIGHTNING));
 
+    /** Damage-only, like Chain Lightning. */
+    public static final Spell FIREBALL = new Spell(SpellIds.FIREBALL,
+            List.of(SpellEffects.DAMAGE_ENEMY_FIRE));
+
     public static final Map<net.minecraft.resources.Identifier, Spell> ALL = Map.of(
             SPARK_OF_LIFE.id(), SPARK_OF_LIFE,
-            CHAIN_LIGHTNING.id(), CHAIN_LIGHTNING);
+            CHAIN_LIGHTNING.id(), CHAIN_LIGHTNING,
+            FIREBALL.id(), FIREBALL);
 
     private Spells() {
     }

@@ -85,24 +85,50 @@ public final class NatureStaffLadder {
     private NatureStaffLadder() {
     }
 
+    /** The Nature Staff at {@code tier} -- see {@link #itemId(StaffKind, int)} for the other staff kinds. */
     public static Identifier itemId(int tier) {
+        return itemId(StaffKind.NATURE, tier);
+    }
+
+    public static Identifier itemId(StaffKind kind, int tier) {
         requireValidTier(tier);
-        return Identifier.fromNamespaceAndPath(LyfeMod.MODID, "nature_staff_t" + tier);
+        return Identifier.fromNamespaceAndPath(LyfeMod.MODID, kind.idPrefix() + "_t" + tier);
     }
 
     public static Identifier previousTierItem(int tier) {
+        return previousTierItem(StaffKind.NATURE, tier);
+    }
+
+    public static Identifier previousTierItem(StaffKind kind, int tier) {
         requireValidTier(tier);
-        return tier == MIN_TIER ? null : itemId(tier - 1);
+        return tier == MIN_TIER ? null : itemId(kind, tier - 1);
     }
 
+    /** Nature Staff ids only (e.g. Kyt's "Use any Nature Staff" family) -- {@link #allStaffIds()} for every kind. */
     public static List<Identifier> allIds() {
-        return List.of(itemId(1), itemId(2), itemId(3), itemId(4), itemId(5));
+        return allIds(StaffKind.NATURE);
     }
 
+    public static List<Identifier> allIds(StaffKind kind) {
+        return List.of(itemId(kind, 1), itemId(kind, 2), itemId(kind, 3), itemId(kind, 4), itemId(kind, 5));
+    }
+
+    /** Every staff of every {@link StaffKind}. */
+    public static List<Identifier> allStaffIds() {
+        List<Identifier> ids = new java.util.ArrayList<>();
+        for (StaffKind kind : StaffKind.values()) {
+            ids.addAll(allIds(kind));
+        }
+        return ids;
+    }
+
+    /** Tier 1-5 of any staff kind, or -1 if {@code itemId} isn't a staff. */
     public static int tierOfItem(Identifier itemId) {
-        for (int tier = MIN_TIER; tier <= MAX_TIER; tier++) {
-            if (itemId(tier).equals(itemId)) {
-                return tier;
+        for (StaffKind kind : StaffKind.values()) {
+            for (int tier = MIN_TIER; tier <= MAX_TIER; tier++) {
+                if (itemId(kind, tier).equals(itemId)) {
+                    return tier;
+                }
             }
         }
         return -1;

@@ -253,6 +253,13 @@ public class LyfeMod {
         com.github.cerealklla.lyfe.magician.BoStaffClassification.register(com.github.cerealklla.lyfe.registration.ModItems.NATURE_STAFF_T3.get(), 3);
         com.github.cerealklla.lyfe.magician.BoStaffClassification.register(com.github.cerealklla.lyfe.registration.ModItems.NATURE_STAFF_T4.get(), 4);
         com.github.cerealklla.lyfe.magician.BoStaffClassification.register(com.github.cerealklla.lyfe.registration.ModItems.NATURE_STAFF_T5.get(), 5);
+        // Spark/Ember Staves (2026-11-29) are Nature Staff copies, Bo included -- register every staff item by its own Tier.
+        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (item instanceof com.github.cerealklla.lyfe.magician.NatureStaffItem staff
+                    && staff.kind() != com.github.cerealklla.lyfe.craft.StaffKind.NATURE) {
+                com.github.cerealklla.lyfe.magician.BoStaffClassification.register(staff, staff.tier());
+            }
+        }
     }
 
     // Registered unconditionally (not gated on Cartographyr being loaded): harmless to register

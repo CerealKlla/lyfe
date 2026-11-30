@@ -131,9 +131,11 @@ public final class CraftingGuideTab implements NuclyusMenu {
             }
             if (tier >= com.github.cerealklla.lyfe.craft.NatureStaffLadder.MIN_TIER
                     && tier <= com.github.cerealklla.lyfe.craft.NatureStaffLadder.MAX_TIER) {
-                Identifier itemId = com.github.cerealklla.lyfe.craft.NatureStaffLadder.itemId(tier);
-                if (research.isLearned(itemId)) {
-                    entries.add(new Entry("Nature Staff", itemId));
+                for (com.github.cerealklla.lyfe.craft.StaffKind kind : com.github.cerealklla.lyfe.craft.StaffKind.values()) {
+                    Identifier itemId = com.github.cerealklla.lyfe.craft.NatureStaffLadder.itemId(kind, tier);
+                    if (research.isLearned(itemId)) {
+                        entries.add(new Entry(kind.displayName(), itemId));
+                    }
                 }
             }
             if (!entries.isEmpty()) {

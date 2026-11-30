@@ -61,6 +61,9 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
     // through via setDamage -- distance/travel time no longer affects it at all.
     private int fixedDamage;
 
+    // Item-Tier-scaled heal (design doc Section 31.1, 2026-11-29), fixed at cast time like fixedDamage.
+    private float healAmount = SpellEffects.sparkOfLifeHeal(1);
+
     public SparkOfLifeProjectile(EntityType<SparkOfLifeProjectile> type, Level level) {
         super(type, level);
     }
@@ -72,6 +75,10 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
     /** Set once at cast time by {@code SparkOfLifeCasting} -- see {@link #fixedDamage}'s own doc for why this isn't derived from live flight velocity. */
     public void setDamage(int damage) {
         this.fixedDamage = damage;
+    }
+
+    public void setHeal(float heal) {
+        this.healAmount = heal;
     }
 
     @Override
@@ -150,7 +157,8 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
                 blockedEffect = effect;
                 continue;
             }
-            boolean effective = effect.apply(caster, target, fixedDamage, this);
+            float magnitude = effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE ? healAmount : fixedDamage;
+            boolean effective = effect.apply(caster, target, magnitude, this);
             if (effective) {
                 appliedAnything = true;
                 // Spell Proficiency (per-spell cost/cooldown reduction, AND -- as of 2026-10-21 --

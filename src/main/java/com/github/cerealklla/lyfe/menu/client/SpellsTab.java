@@ -62,13 +62,15 @@ public final class SpellsTab implements NuclyusMenu {
             int level = SpellProficiencyCurve.levelForProgress(progress);
             int manaCost = SpellProficiencyCurve.manaCost(spellId, level);
             double cooldownSeconds = SpellProficiencyCurve.cooldownTicks(spellId, level) / 20.0;
-            String detail;
+            String detail = "";
             if (com.github.cerealklla.lyfe.magician.SpellIds.CHAIN_LIGHTNING.equals(spellId)) {
-                detail = String.format(Locale.ROOT, " %.1f damage, %d bounce(s). Cast by shift+right-clicking a Focus that grants it.",
-                        com.github.cerealklla.lyfe.magician.ChainLightningMath.startingDamage(level, 0.0F),
+                detail = String.format(Locale.ROOT, " %d bounce(s) at this level.",
                         com.github.cerealklla.lyfe.magician.ChainLightningMath.bounces(level, 0));
-            } else {
-                detail = " Cast by right-clicking a Nature Staff.";
+            }
+            for (com.github.cerealklla.lyfe.craft.StaffKind kind : com.github.cerealklla.lyfe.craft.StaffKind.values()) {
+                if (kind.spellId().equals(spellId)) {
+                    detail += " Cast with a " + kind.displayName() + " (right-click) or a Focus that grants it (shift+right-click).";
+                }
             }
             Component tooltip = Component.literal(String.format(Locale.ROOT,
                     "%s -- %d mana, %.1fs cooldown.", displayName(spellId), manaCost, cooldownSeconds) + detail);

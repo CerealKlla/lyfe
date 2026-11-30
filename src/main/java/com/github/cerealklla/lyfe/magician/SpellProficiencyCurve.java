@@ -79,9 +79,17 @@ public final class SpellProficiencyCurve {
     private static final Curve SPARK_OF_LIFE_CURVE = new Curve(BASE_MANA_COST, PROFICIENCY_END_MANA_COST,
             BASE_COOLDOWN_SECONDS, PROFICIENCY_END_COOLDOWN_SECONDS);
     private static final Curve CHAIN_LIGHTNING_CURVE = new Curve(20, 10, 6.0, 2.5);
+    // Fireball (design doc Section 30.7): "m 0: 25 mana, 4 second cd / m 25: 15 mana, 2.5 second cd".
+    private static final Curve FIREBALL_CURVE = new Curve(25, 15, 4.0, 2.5);
 
     private static Curve curveFor(net.minecraft.resources.Identifier spellId) {
-        return SpellIds.CHAIN_LIGHTNING.equals(spellId) ? CHAIN_LIGHTNING_CURVE : SPARK_OF_LIFE_CURVE;
+        if (SpellIds.CHAIN_LIGHTNING.equals(spellId)) {
+            return CHAIN_LIGHTNING_CURVE;
+        }
+        if (SpellIds.FIREBALL.equals(spellId)) {
+            return FIREBALL_CURVE;
+        }
+        return SPARK_OF_LIFE_CURVE;
     }
 
     private static double fraction(int level) {

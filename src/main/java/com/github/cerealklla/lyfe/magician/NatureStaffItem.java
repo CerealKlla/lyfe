@@ -42,16 +42,33 @@ import net.minecraft.world.level.Level;
  */
 public final class NatureStaffItem extends Item {
 
+    private final com.github.cerealklla.lyfe.craft.StaffKind kind;
     private final int tier;
 
+    /** A Nature Staff (casts Spark of Life). */
     public NatureStaffItem(int tier, Properties properties) {
+        this(com.github.cerealklla.lyfe.craft.StaffKind.NATURE, tier, properties);
+    }
+
+    /**
+     * Any spell staff (design doc Section 31.2, 2026-11-29): Nature, Spark (Chain Lightning) or Ember
+     * (Fireball). All kinds share this class -- identical melee/mana stats and Bo behavior -- and differ
+     * only in {@link #kind()}'s spell, look and per-server recipe. Kept under its original name since
+     * the Settlemynts/Kyt bridges and saved data already know it.
+     */
+    public NatureStaffItem(com.github.cerealklla.lyfe.craft.StaffKind kind, int tier, Properties properties) {
         super(properties.component(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, attributesFor(tier))
                 .component(net.minecraft.core.component.DataComponents.WEAPON, new Weapon(2, Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS)));
+        this.kind = kind;
         this.tier = tier;
     }
 
     public int tier() {
         return tier;
+    }
+
+    public com.github.cerealklla.lyfe.craft.StaffKind kind() {
+        return kind;
     }
 
     private static ItemAttributeModifiers attributesFor(int tier) {
@@ -108,8 +125,8 @@ public final class NatureStaffItem extends Item {
     /** Real request, 2026-10-20: "The tooltip should say something about the spell cast by right clicking." */
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
-        builder.accept(Component.literal("Right-click: Cast Spark of Life").withStyle(ChatFormatting.AQUA));
-        builder.accept(Component.literal("Fires a bolt of light -- heals an ally or damages an enemy on hit.").withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.literal("Right-click: Cast " + SpellIds.displayName(kind.spellId())).withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.literal(SpellIds.description(kind.spellId())).withStyle(ChatFormatting.GRAY));
     }
 
     /**
@@ -129,6 +146,6 @@ public final class NatureStaffItem extends Item {
         if (level.isClientSide()) {
             return InteractionResult.CONSUME;
         }
-        return SpellCasting.castFromItem(player, hand, SpellIds.SPARK_OF_LIFE);
+        return SpellCasting.castFromItem(player, hand, kind.spellId());
     }
 }

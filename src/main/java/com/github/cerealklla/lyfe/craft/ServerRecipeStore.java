@@ -85,9 +85,12 @@ public final class ServerRecipeStore {
         }
         // Nature Staff (5 tiers, added 2026-10-20, design doc Section 24) -- a real tier-chained
         // family like ToolType above, just its own 5-entry ladder (see NatureStaffLadder's own doc).
-        for (int tier = NatureStaffLadder.MIN_TIER; tier <= NatureStaffLadder.MAX_TIER; tier++) {
-            Identifier itemId = NatureStaffLadder.itemId(tier);
-            result.put(itemId, RecipeGenerator.generate(itemId, tier, NatureStaffLadder.previousTierItem(tier), random));
+        // Spark/Ember Staves (2026-11-29): every StaffKind gets its own independently rolled recipes.
+        for (StaffKind kind : StaffKind.values()) {
+            for (int tier = NatureStaffLadder.MIN_TIER; tier <= NatureStaffLadder.MAX_TIER; tier++) {
+                Identifier itemId = NatureStaffLadder.itemId(kind, tier);
+                result.put(itemId, RecipeGenerator.generate(itemId, tier, NatureStaffLadder.previousTierItem(kind, tier), random));
+            }
         }
         // Focus (4 tiers, added 2026-10-21, design doc Section 25) -- a real tier-chained family
         // like Nature Staff above, just its own 4-entry ladder (see FocusLadder's own doc).

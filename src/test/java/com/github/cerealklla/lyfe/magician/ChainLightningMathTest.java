@@ -48,6 +48,18 @@ class ChainLightningMathTest {
     }
 
     @Test
+    void fireballAndTierNumbers() {
+        assertEquals(25, SpellProficiencyCurve.manaCost(SpellIds.FIREBALL, 0));
+        assertEquals(15, SpellProficiencyCurve.manaCost(SpellIds.FIREBALL, 25));
+        assertEquals(80, SpellProficiencyCurve.cooldownTicks(SpellIds.FIREBALL, 0));
+        assertEquals(50, SpellProficiencyCurve.cooldownTicks(SpellIds.FIREBALL, 25));
+        assertEquals(5, FireballCasting.damageForTier(1));
+        assertEquals(9, FireballCasting.damageForTier(5));
+        assertEquals(2.0F, SpellEffects.sparkOfLifeHeal(1));
+        assertEquals(4.0F, SpellEffects.sparkOfLifeHeal(5));
+    }
+
+    @Test
     void pickPrefersNearestUnshockedThenNearestShockedThenSelf() {
         Set<String> shocked = Set.of("a", "c");
         assertEquals("b", ChainLightningMath.pickNext(List.of("a", "b", "c"), shocked::contains, "self"));

@@ -101,7 +101,9 @@ public final class ChainLightningCasting {
         cooldowns.startCooldown(SpellIds.CHAIN_LIGHTNING, now, SpellProficiencyCurve.cooldownTicks(SpellIds.CHAIN_LIGHTNING, level0));
         cooldowns.startGlobalCooldown(now, CastingSpeed.ticksFor(caster));
 
-        Chain chain = new Chain(level, caster, ChainLightningMath.startingDamage(level0, 0.0F),
+        // Item Tier adds +1 HP per Tier above 1 to the first hit (design doc Section 31.1).
+        float tierBonus = SpellCasting.grantingTier(caster, SpellIds.CHAIN_LIGHTNING) - 1;
+        Chain chain = new Chain(level, caster, ChainLightningMath.startingDamage(level0, tierBonus),
                 ChainLightningMath.bounces(level0, 0));
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
                 SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 1.8F);

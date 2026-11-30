@@ -120,7 +120,7 @@ public class CraftingStructureMenu extends AbstractContainerMenu {
                         EquipmentTierLadder.allGeneratedItemIds().stream(),
                         EquipmentTierLadder.allGeneratedArmorItemIds().stream(),
                         EquipmentTierLadder.allGeneratedRangedWeaponIds().stream(),
-                        NatureStaffLadder.allIds().stream(),
+                        NatureStaffLadder.allStaffIds().stream(),
                         FocusLadder.allIds().stream(),
                         com.github.cerealklla.lyfe.socket.SocketToolRegistry.allIds().stream(),
                         MiscRecipes.allIds().stream())

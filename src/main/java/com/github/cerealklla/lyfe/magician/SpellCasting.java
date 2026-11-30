@@ -25,15 +25,10 @@ import net.minecraft.world.level.Level;
  * grants them access to any spell should be able to use any spell they have, prioritizing healing <
  * 50% over damaging enemies"). The heal-first priority is the caller's (Settlemynts'
  * {@code GuardSpellCastGoal}); this class only answers "which of my spells can do something to that
- * target right now." {@link #NPC_PRIORITY} lists the damage-only spell first, so a caster with both
- * attacks with Chain Lightning and keeps Spark of Life -- its only heal -- off cooldown for allies,
- * falling back to Spark of Life when Chain Lightning is on cooldown. (How to choose between two
- * attack spells was never specified -- see design doc 29.4.)
+ * target right now." Spells are tried in hand order -- mainhand, then offhand (user, 2026-11-29: "Main
+ * Hand -> Off hand", replacing the first build's fixed Chain-Lightning-before-Spark-of-Life order).
  */
 public final class SpellCasting {
-
-    /** Try order for {@link #pickSpellFor}. An ally can only ever match a spell with an ALLY effect, so for heals this is effectively "Spark of Life". */
-    private static final List<Identifier> NPC_PRIORITY = List.of(SpellIds.CHAIN_LIGHTNING, SpellIds.SPARK_OF_LIFE);
 
     private SpellCasting() {
     }
@@ -67,32 +62,74 @@ public final class SpellCasting {
         if (SpellIds.CHAIN_LIGHTNING.equals(spellId)) {
             return ChainLightningCasting.attemptCast(caster, target);
         }
+        if (SpellIds.FIREBALL.equals(spellId)) {
+            return FireballCasting.attemptCast(caster);
+        }
         return SparkOfLifeCasting.attemptCast(caster);
     }
 
-    /** The spells {@code caster}'s held items grant: a mainhand Nature Staff gives Spark of Life, an offhand Focus gives its rolled spell. */
+    /** The spell {@code stack} grants, if any: a staff's fixed spell, or a Focus's rolled one. */
+    public static Optional<Identifier> spellGrantedBy(net.minecraft.world.item.ItemStack stack) {
+        if (stack.getItem() instanceof NatureStaffItem staff) {
+            return Optional.of(staff.kind().spellId());
+        }
+        FocusData focus = FocusItem.dataOf(stack);
+        return focus == null ? Optional.empty() : focus.grantedSpellId();
+    }
+
+    /** The Tier of {@code stack} if it's a staff or Focus, else -1. */
+    private static int itemTier(net.minecraft.world.item.ItemStack stack) {
+        if (stack.getItem() instanceof NatureStaffItem staff) {
+            return staff.tier();
+        }
+        if (stack.getItem() instanceof FocusItem focus) {
+            return focus.tier();
+        }
+        return -1;
+    }
+
+    /**
+     * The Tier of the item granting {@code caster} {@code spellId} -- mainhand checked first, then
+     * offhand -- for each spell's Tier-scaled stats (design doc Section 31.1). Returns whatever Tier the
+     * item really has: no spell or item type is assumed to start at any particular Tier (user rule,
+     * 2026-11-29). Falls back to 1 only if no held item grants the spell at all.
+     */
+    public static int grantingTier(LivingEntity caster, Identifier spellId) {
+        for (net.minecraft.world.item.ItemStack stack : List.of(caster.getMainHandItem(), caster.getOffhandItem())) {
+            if (spellGrantedBy(stack).filter(spellId::equals).isPresent()) {
+                int tier = itemTier(stack);
+                if (tier >= 0) {
+                    return tier;
+                }
+            }
+        }
+        return 1;
+    }
+
+    /**
+     * The spells {@code caster}'s held items grant, mainhand first then offhand -- a staff or Focus in
+     * either hand counts (a bound Allay holds its staff in the offhand). This order is also the NPC
+     * attack order (design doc Section 31, user 2026-11-29: "Main Hand -> Off hand").
+     */
     public static List<Identifier> availableSpells(LivingEntity caster) {
         List<Identifier> spells = new ArrayList<>(2);
-        if (caster.getMainHandItem().getItem() instanceof NatureStaffItem) {
-            spells.add(SpellIds.SPARK_OF_LIFE);
-        }
-        FocusData focus = FocusItem.dataOf(caster.getOffhandItem());
-        if (focus != null && focus.grantedSpellId().isPresent() && !spells.contains(focus.grantedSpellId().get())) {
-            spells.add(focus.grantedSpellId().get());
+        for (net.minecraft.world.item.ItemStack stack : List.of(caster.getMainHandItem(), caster.getOffhandItem())) {
+            spellGrantedBy(stack).ifPresent(id -> {
+                if (!spells.contains(id)) {
+                    spells.add(id);
+                }
+            });
         }
         return spells;
     }
 
     /**
-     * The first of {@code caster}'s available spells (in {@link #NPC_PRIORITY} order) that could
-     * affect {@code target}, and -- when {@code mustBeReady} -- is off cooldown with enough mana.
+     * The first of {@code caster}'s available spells, in hand order (mainhand, then offhand), that
+     * could affect {@code target} and -- when {@code mustBeReady} -- is off cooldown with enough mana.
+     * Only a healing spell can match an ally, so the heal path naturally finds Spark of Life.
      */
     public static Optional<Identifier> pickSpellFor(LivingEntity caster, LivingEntity target, boolean mustBeReady) {
-        List<Identifier> available = availableSpells(caster);
-        for (Identifier spellId : NPC_PRIORITY) {
-            if (!available.contains(spellId)) {
-                continue;
-            }
+        for (Identifier spellId : availableSpells(caster)) {
             Spell spell = Spells.ALL.get(spellId);
             if (spell == null || !SpellTargetCache.canSpellAffectEntity(caster, spell, target)) {
                 continue;

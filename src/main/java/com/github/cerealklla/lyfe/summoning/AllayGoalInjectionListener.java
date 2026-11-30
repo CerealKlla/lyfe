@@ -89,8 +89,15 @@ public final class AllayGoalInjectionListener {
         }
     }
 
+    /**
+     * Only items granting Spark of Life -- the Allay's spell goal ({@link AllaySpellCastGoal}) only knows
+     * how to cast that one. Narrowed 2026-11-29 when Spark/Ember Staves and Fireball arrived; before that
+     * a Chain-Lightning Focus would also have switched an Allay to casting Spark of Life. Teaching Allays
+     * every spell belongs with the Companion half of Spell Aspects (design doc Section 30.3).
+     */
     private static boolean hasSpell(ItemStack stack) {
-        return Lyfe.isNatureStaff(stack) || Lyfe.hasOffhandSpell(stack);
+        return com.github.cerealklla.lyfe.magician.SpellCasting.spellGrantedBy(stack)
+                .filter(com.github.cerealklla.lyfe.magician.SpellIds.SPARK_OF_LIFE::equals).isPresent();
     }
 
     @SuppressWarnings("unchecked")

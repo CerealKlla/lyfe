@@ -128,9 +128,7 @@ public final class FocusItem extends Item {
             // "Focus' description for the spell should be the same style as the Nature Staff's").
             net.minecraft.resources.Identifier spellId = data.grantedSpellId().get();
             builder.accept(Component.literal("Shift+Right-click: Cast " + SpellIds.displayName(spellId)).withStyle(ChatFormatting.AQUA));
-            builder.accept(Component.literal(SpellIds.CHAIN_LIGHTNING.equals(spellId)
-                    ? "Strikes the enemy in your sights, then arcs to nearby enemies."
-                    : "Fires a bolt of light -- heals an ally or damages an enemy on hit.").withStyle(ChatFormatting.GRAY));
+            builder.accept(Component.literal(SpellIds.description(spellId)).withStyle(ChatFormatting.GRAY));
         }
         if (!stack.has(ModItems.ACTIVE_RUNEWORD_NAME.get())) {
             com.github.cerealklla.lyfe.socket.SocketData socketData =
