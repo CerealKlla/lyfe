@@ -55,6 +55,7 @@ public final class SpellAspectService {
         if (target == player) {
             MagicianListener.resyncMagician(player);
         }
+        CompanionSpellState.syncToOwnerItem(player, target);
         player.sendSystemMessage(Component.literal(name + " is now " + SpellIds.displayName(spellId, aspects.level(spellId))
                 + " -- mastery reset to 0."));
     }
@@ -97,6 +98,7 @@ public final class SpellAspectService {
         }
         aspects.saveMix(spellId, weights, now);
         target.syncData(ModAttachments.SPELL_ASPECTS);
+        CompanionSpellState.syncToOwnerItem(player, target);
         player.sendSystemMessage(Component.literal(name + " mix saved" + (gold > 0 ? " (" + gold + " gold nuggets)." : ".")));
     }
 
@@ -105,7 +107,12 @@ public final class SpellAspectService {
         double sum = 0;
         List<Double> out = new ArrayList<>(requested.size());
         for (Double w : requested) {
-            double v = w == null || w.isNaN() ? 0.0 : Math.max(0.0, w);
+            // Review fix 2026-11-29: anything non-finite (NaN, Infinity) rejects the whole request -- an
+            // Infinity used to normalize to NaN, and NaN damage makes a mob unkillable.
+            if (w == null || !Double.isFinite(w)) {
+                return null;
+            }
+            double v = Math.max(0.0, w);
             out.add(v);
             sum += v;
         }

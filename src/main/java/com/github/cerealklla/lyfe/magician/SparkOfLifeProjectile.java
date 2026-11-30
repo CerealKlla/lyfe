@@ -97,6 +97,22 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
         return Items.GLOWSTONE_DUST;
     }
 
+    // Saved so a bolt still in flight when its chunk unloads keeps its damage and heal (review fix
+    // 2026-11-29; Aspect bonuses aren't saved).
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("LyfeDamage", fixedDamage);
+        output.putFloat("LyfeHeal", healAmount);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        fixedDamage = input.getIntOr("LyfeDamage", 0);
+        healAmount = input.getFloatOr("LyfeHeal", SpellEffects.sparkOfLifeHeal(1));
+    }
+
     /**
      * Real report, 2026-10-20: "isn't glowing at all." The class doc's original assumption -- that
      * vanilla's generic {@code ThrownItemRenderer} would render a thrown Glowstone Dust "full-bright"
@@ -197,6 +213,10 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
      */
     @Override
     protected void onHitEntity(EntityHitResult hitResult) {
+        // Hits are dispatched on the client too; all effects are server-side (review fix 2026-11-29).
+        if (level().isClientSide()) {
+            return;
+        }
         if (!(hitResult.getEntity() instanceof LivingEntity target) || !(getOwner() instanceof LivingEntity caster)) {
             discard();
             return;

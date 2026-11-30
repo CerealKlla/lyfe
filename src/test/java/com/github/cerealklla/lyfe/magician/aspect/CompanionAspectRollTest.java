@@ -29,7 +29,7 @@ class CompanionAspectRollTest {
     }
 
     @Test
-    void tierThreeIsThreePointsInOneSpell() {
+    void tierThreeIsThreePointsInOneSpellWhenItFits() {
         for (int seed = 0; seed < 200; seed++) {
             var r = CompanionAspectRoll.roll(3, spells(3, 5), new Random(seed));
             assertEquals(1, r.size());
@@ -38,11 +38,20 @@ class CompanionAspectRollTest {
     }
 
     @Test
+    void everyPointIsSpentWhenThereIsRoom() {
+        for (int seed = 0; seed < 2000; seed++) {
+            for (int tier = 3; tier <= 5; tier++) {
+                var r = CompanionAspectRoll.roll(tier, spells(3, 2), new Random(seed));
+                assertEquals(tier, r.values().stream().mapToInt(Integer::intValue).sum(), "all points spent");
+            }
+        }
+    }
+
+    @Test
     void rollsRespectEveryRule() {
         for (int seed = 0; seed < 2000; seed++) {
             for (int tier = 3; tier <= 5; tier++) {
                 var r = CompanionAspectRoll.roll(tier, spells(3, 2), new Random(seed));
-                assertTrue(r.size() <= tier - 2, "spell cap");
                 int total = r.values().stream().mapToInt(Integer::intValue).sum();
                 assertTrue(total <= tier, "never more points than the Tier");
                 r.values().forEach(v -> assertTrue(v >= 1 && v <= 2, "within each spell's max"));

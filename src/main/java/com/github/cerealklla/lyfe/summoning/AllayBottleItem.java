@@ -147,6 +147,7 @@ public final class AllayBottleItem extends Item {
                 com.github.cerealklla.lyfe.magician.aspect.CompanionAspectRoll.ALLAY_TAVERN_TIER, allay.getRandom().nextLong());
         AllayGoalInjectionListener.reassessSpellGoal(allay);
 
+        com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(serverLevel.getServer(), data.summonedAllayId()); // an unfound previous summon is now a stale copy
         stack.set(ModItems.ALLAY_BOTTLE_DATA.get(), data.withSummonedAllayId(Optional.of(allay.getUUID())));
         return InteractionResult.SUCCESS;
     }

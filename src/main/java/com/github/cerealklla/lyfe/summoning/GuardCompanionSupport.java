@@ -61,6 +61,7 @@ public final class GuardCompanionSupport {
             if (existing instanceof Allay allay && allay.isAlive()) {
                 return;
             }
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(level.getServer(), data.summonedAllayId());
             long cooldownEnd = System.currentTimeMillis() + AllayBottleItem.COOLDOWN_MILLIS;
             stack.set(ModItems.ALLAY_BOTTLE_DATA.get(),
                     data.withSummonedAllayId(Optional.empty()).withCooldownEndEpochMillis(cooldownEnd));
@@ -93,6 +94,7 @@ public final class GuardCompanionSupport {
             if (existing != null && existing.isAlive()) {
                 return;
             }
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(level.getServer(), data.summonedMountId());
             long cooldownEnd = System.currentTimeMillis() + SummoningStoneItem.COOLDOWN_MILLIS;
             stack.set(ModItems.SUMMONING_STONE_DATA.get(),
                     data.withSummonedMountId(Optional.empty()).withCooldownEndEpochMillis(cooldownEnd));

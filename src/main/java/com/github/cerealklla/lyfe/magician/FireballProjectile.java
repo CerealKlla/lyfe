@@ -98,6 +98,20 @@ public final class FireballProjectile extends ThrowableItemProjectile {
         return Items.FIRE_CHARGE;
     }
 
+    // Saved so a fireball still in flight when its chunk unloads keeps its damage (review fix 2026-11-29;
+    // Aspect bonuses aren't saved -- a reloaded fireball hits at its base damage).
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("LyfeDamage", fixedDamage);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        fixedDamage = input.getIntOr("LyfeDamage", 0);
+    }
+
     @Override
     public void tick() {
         super.tick();

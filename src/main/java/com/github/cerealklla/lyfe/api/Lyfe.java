@@ -537,6 +537,9 @@ public final class Lyfe {
         net.minecraft.world.entity.Entity mount = com.github.cerealklla.lyfe.summoning.SummoningDistanceTicker.resolveTracked(
                 level.getServer(), data.summonedMountId().get());
         com.github.cerealklla.lyfe.summoning.SummoningStoneData updated = data.withSummonedMountId(java.util.Optional.empty());
+        if (mount == null) {
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(level.getServer(), data.summonedMountId());
+        }
         if (mount != null && mount.isAlive()) {
             net.minecraft.nbt.CompoundTag captured = com.github.cerealklla.lyfe.summoning.SummoningStoneData.capture(mount, level);
             if (captured.contains("id")) {
@@ -557,6 +560,9 @@ public final class Lyfe {
         net.minecraft.world.entity.Entity allay = com.github.cerealklla.lyfe.summoning.SummoningDistanceTicker.resolveTracked(
                 level.getServer(), data.summonedAllayId().get());
         com.github.cerealklla.lyfe.summoning.AllayBottleData updated = data.withSummonedAllayId(java.util.Optional.empty());
+        if (allay == null) {
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(level.getServer(), data.summonedAllayId());
+        }
         if (allay != null && allay.isAlive()) {
             net.minecraft.nbt.CompoundTag captured = com.github.cerealklla.lyfe.summoning.AllayCapture.capture(allay, level);
             if (captured.contains("id")) {
@@ -720,6 +726,26 @@ public final class Lyfe {
         var spell = com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, true);
         return spell.isPresent() && com.github.cerealklla.lyfe.magician.SpellCasting.attemptCast(caster, spell.get(), target)
                 == com.github.cerealklla.lyfe.magician.SparkOfLifeCasting.CastResult.SUCCESS;
+    }
+
+    /**
+     * How far above {@code target}'s middle an NPC should aim its next spell at {@code horizontalDist}
+     * blocks (review fix 2026-11-29: Guards and Allays used one lift tuned for Spark of Life's slow bolt,
+     * so a 3.0-speed Fireball sailed far overhead). Spark of Life keeps that original lift; Fireball
+     * compensates for its own small drop; Chain Lightning strikes its target instantly, so no lift.
+     */
+    public static double spellAimLift(net.minecraft.world.entity.LivingEntity caster, net.minecraft.world.entity.LivingEntity target,
+                                      double horizontalDist) {
+        var spell = com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, true).orElse(null);
+        if (com.github.cerealklla.lyfe.magician.SpellIds.CHAIN_LIGHTNING.equals(spell)) {
+            return 0.0;
+        }
+        if (com.github.cerealklla.lyfe.magician.SpellIds.FIREBALL.equals(spell)) {
+            // Thrown-projectile drop: 0.5 * gravity(0.03) * (distance / speed)^2.
+            double ticks = horizontalDist / 3.0;
+            return 0.5 * 0.03 * ticks * ticks;
+        }
+        return horizontalDist * 0.2;
     }
 
     /**

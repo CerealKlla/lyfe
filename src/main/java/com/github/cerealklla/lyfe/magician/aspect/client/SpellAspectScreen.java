@@ -201,6 +201,15 @@ public final class SpellAspectScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, PANEL);
+        // Review fix 2026-11-29: if a Companion target leaves view, close rather than silently showing --
+        // and possibly saving -- the player's own spell data under the Companion's id.
+        if (targetEntityId >= 0 && !(Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getEntity(targetEntityId) instanceof net.minecraft.world.entity.LivingEntity)) {
+            onClose();
+            return;
+        }
+        // Keep Save's enabled state current (it goes stale once a Save is confirmed by the server).
+        saveButton.active = aspectLevel > 0 && !sameAsSaved();
         // The server may have changed the data (Save confirmed, reset) -- re-read when it does.
         SpellAspects.Entry entry = entry();
         if (entry.level() != aspectLevel) {
@@ -226,6 +235,9 @@ public final class SpellAspectScreen extends Screen {
             graphics.text(font, corner.label() + ": " + base, left, y, TEXT, false);
             if (aspectLevel > 0) {
                 double bonus = weights.get(i) * corner.value(aspectLevel, m);
+                if (SpellIds.CHAIN_LIGHTNING.equals(spellId) && i == SpellAspectDefinitions.CL_BOUNCES) {
+                    bonus = Math.round(bonus); // the spell rounds bounces to whole numbers
+                }
                 String bonusText = String.format(Locale.ROOT, "(+%s%s)", trim(bonus),
                         corner.unit().isEmpty() ? "" : (corner.unit().equals("%") ? "%" : " " + corner.unit()));
                 graphics.text(font, bonusText, left + font.width(corner.label() + ": " + base) + 4, y, BONUS, false);

@@ -67,7 +67,7 @@ public final class AllaySpellCastGoal extends Goal {
         if (enemy != null) {
             // An enemy is present -- either cast at it, or defer entirely so a stacked melee goal
             // (see AllayGoalInjectionListener) can take over, same as the Guard's own equivalent.
-            return Lyfe.canCastSparkOfLife(allay);
+            return Lyfe.canCastAnySpellOn(allay, enemy);
         }
         return findInjuredAlly(TOP_OFF_HEAL_THRESHOLD) != null;
     }
@@ -127,7 +127,7 @@ public final class AllaySpellCastGoal extends Goal {
     /** Whatever {@link AllayCombatEventListener} most recently pushed onto {@link Allay#setTarget} -- see this class's own doc. */
     private LivingEntity resolveAttackTarget() {
         LivingEntity target = allay.getTarget();
-        if (target == null || !target.isAlive() || !SpellTargetCache.canSpellAffectEntity(allay, Spells.SPARK_OF_LIFE, target)) {
+        if (target == null || !target.isAlive() || !Lyfe.canAnySpellAffect(allay, target)) {
             return null;
         }
         return target;
@@ -149,13 +149,13 @@ public final class AllaySpellCastGoal extends Goal {
         double xd = target.getX() - allay.getX();
         double zd = target.getZ() - allay.getZ();
         double horizontalDist = Math.sqrt(xd * xd + zd * zd);
-        double aimY = target.getY(0.5) + horizontalDist * 0.2;
+        double aimY = target.getY(0.5) + Lyfe.spellAimLift(allay, target, horizontalDist);
         allay.getLookControl().setLookAt(target.getX(), aimY, target.getZ(), 30.0F, 30.0F);
         double yd = aimY - allay.getEyeY();
         allay.setXRot((float) -(Mth.atan2(yd, horizontalDist) * 180.0F / Math.PI));
         allay.setYRot((float) (Mth.atan2(zd, xd) * 180.0F / Math.PI) - 90.0F);
         if (distanceSqr <= CAST_RANGE_SQR && lineOfSight) {
-            Lyfe.attemptCastSparkOfLife(allay);
+            Lyfe.attemptCastAnySpellOn(allay, target);
         }
     }
 
@@ -163,7 +163,7 @@ public final class AllaySpellCastGoal extends Goal {
         AABB scanBox = allay.getBoundingBox().inflate(HEAL_SCAN_RADIUS);
         List<LivingEntity> candidates = allay.level().getEntitiesOfClass(LivingEntity.class, scanBox,
                 e -> e != allay && e.isAlive() && isRealAlly(e) && e.getHealth() < e.getMaxHealth() * healthFraction
-                        && SpellTargetCache.canSpellAffectEntity(allay, Spells.SPARK_OF_LIFE, e));
+                        && Lyfe.canAnySpellAffect(allay, e));
         return candidates.stream().min(Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
     }
 

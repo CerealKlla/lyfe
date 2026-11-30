@@ -173,6 +173,7 @@ public class LyfeMod {
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.mana.ManaListener());
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.magician.MagicianListener());
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.magician.ChainLightningCasting()); // bounce scheduler, design doc Section 29
+        NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.summoning.OrphanedSummons()); // summon-dupe guard
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.magician.BoSkillListener());
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.summoning.SummoningDistanceTicker());
         NeoForge.EVENT_BUS.register(new com.github.cerealklla.lyfe.summoning.SummonedMountDeathListener());

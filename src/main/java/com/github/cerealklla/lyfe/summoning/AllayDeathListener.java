@@ -44,6 +44,11 @@ public final class AllayDeathListener {
                 continue;
             }
             long cooldownEnd = System.currentTimeMillis() + AllayBottleItem.COOLDOWN_MILLIS;
+            // Keep its spell data (Aspects + mastery) -- see CompanionSpellState.mergeSpellDataInto.
+            if (event.getEntity().level() instanceof net.minecraft.server.level.ServerLevel deathLevel) {
+                data = data.withSavedState(com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState
+                        .mergeSpellDataInto(data.savedState(), event.getEntity(), deathLevel));
+            }
             stack.set(ModItems.ALLAY_BOTTLE_DATA.get(),
                     data.withSummonedAllayId(Optional.empty()).withCooldownEndEpochMillis(cooldownEnd));
             return;

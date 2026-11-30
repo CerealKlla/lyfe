@@ -25,7 +25,9 @@ public final class AspectMixMath {
 
     public static double[][] corners(int count) {
         if (count == 2) {
-            return new double[][] {{-1, 0}, {1, 0}};
+            // Corner 0 (the spell's first stat) on the RIGHT: the user's spec puts "+N Bounces" on the
+            // left and "+N Damage" on the right for Chain Lightning (design doc 30.1).
+            return new double[][] {{1, 0}, {-1, 0}};
         }
         double[][] out = new double[count][2];
         for (int i = 0; i < count; i++) {
@@ -54,7 +56,7 @@ public final class AspectMixMath {
         }
         if (count == 2) {
             double t = Math.max(0, Math.min(1, (x + 1) / 2));
-            return List.of(1 - t, t);
+            return List.of(t, 1 - t);
         }
         double[][] c = corners(count);
         double[] p = clampIntoPolygon(c, x, y);

@@ -18,9 +18,10 @@ class SpellAspectsMathTest {
 
     @Test
     void sliderSplitsLinearly() {
-        assertEquals(List.of(1.0, 0.0), AspectMixMath.weightsFor(2, -1, 0));
+        // Corner 0 is on the right (design doc 30.1: Bounces left, Damage right).
+        assertEquals(List.of(1.0, 0.0), AspectMixMath.weightsFor(2, 1, 0));
         assertEquals(0.5, AspectMixMath.weightsFor(2, 0, 0).get(0), 1e-9);
-        assertEquals(List.of(0.0, 1.0), AspectMixMath.weightsFor(2, 5, 0)); // clamped
+        assertEquals(List.of(0.0, 1.0), AspectMixMath.weightsFor(2, -5, 0)); // clamped
     }
 
     @Test

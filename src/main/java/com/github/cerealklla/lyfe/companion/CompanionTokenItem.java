@@ -143,6 +143,7 @@ public final class CompanionTokenItem extends Item {
                 new SummonedCompanionOwner(player.getUUID()));
         companion.setCustomName(Component.literal(data.displayName()));
 
+        com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(serverLevel.getServer(), data.summonedCompanionId()); // an unfound previous summon is now a stale copy
         stack.set(ModItems.COMPANION_TOKEN_DATA.get(), data.withSummonedCompanionId(Optional.of(companion.getUUID())));
         return InteractionResult.SUCCESS;
     }

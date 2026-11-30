@@ -99,6 +99,7 @@ public final class SummoningDistanceTicker {
         }
         Entity mount = resolveTracked(server, data.summonedMountId().get());
         if (mount == null || !mount.isAlive()) {
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(server, data.summonedMountId());
             stack.set(ModItems.SUMMONING_STONE_DATA.get(), data.withSummonedMountId(Optional.empty()));
             return;
         }

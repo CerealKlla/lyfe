@@ -68,11 +68,32 @@ public final class CompanionAspectRoll {
         while (points > 0 && !open.isEmpty() && out.size() < maxSpells) {
             int k = groupSize(points, random);
             Identifier spell = open.remove(random.nextInt(open.size()));
-            int max = spellMaxLevels.get(spell);
-            boolean lastPick = out.size() + 1 >= maxSpells || open.isEmpty();
-            int given = Math.min(max, lastPick ? points : k);
+            // Every group size comes from the 1/k^2 roll (review fix 2026-11-29: the last pick used to
+            // absorb all remaining points); anything left over spills one point at a time below.
+            int given = Math.min(spellMaxLevels.get(spell), k);
             out.put(spell, given);
             points -= given;
+        }
+        // "you need to use all 5 points" (user, 2026-11-29): whatever didn't fit spills one point at a
+        // time into spells with room -- already-rolled spells first, then new ones, past the Tier - 2
+        // limit if needed. Lost only if every spell is full.
+        while (points > 0) {
+            List<Identifier> roomy = new ArrayList<>();
+            for (Map.Entry<Identifier, Integer> e : out.entrySet()) {
+                if (e.getValue() < spellMaxLevels.get(e.getKey())) {
+                    roomy.add(e.getKey());
+                }
+            }
+            if (roomy.isEmpty()) {
+                roomy.addAll(open);
+            }
+            if (roomy.isEmpty()) {
+                break;
+            }
+            Identifier spell = roomy.get(random.nextInt(roomy.size()));
+            open.remove(spell);
+            out.merge(spell, 1, Integer::sum);
+            points--;
         }
         return out;
     }

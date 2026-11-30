@@ -164,6 +164,7 @@ public final class SummoningStoneItem extends Item {
         }
         spawned.setData(ModAttachments.SUMMONED_MOUNT_OWNER, new SummonedMountOwner(player.getUUID()));
 
+        com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(serverLevel.getServer(), data.summonedMountId()); // an unfound previous summon is now a stale copy
         stack.set(ModItems.SUMMONING_STONE_DATA.get(), data.withSummonedMountId(Optional.of(spawned.getUUID())));
         return InteractionResult.SUCCESS;
     }

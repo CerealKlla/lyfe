@@ -121,6 +121,7 @@ public final class SummonDimensionChangeListener {
             com.github.cerealklla.lyfe.LyfeMod.LOGGER.info(
                     "[LagDiagnostics] SummonDimensionChangeListener.despawnMount: id {} not resolvable/alive (found={}) -- just clearing the binding",
                     id, mount);
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(server, data.summonedMountId());
             stack.set(ModItems.SUMMONING_STONE_DATA.get(), data.withSummonedMountId(Optional.empty()));
             return;
         }
@@ -144,6 +145,7 @@ public final class SummonDimensionChangeListener {
             com.github.cerealklla.lyfe.LyfeMod.LOGGER.info(
                     "[LagDiagnostics] SummonDimensionChangeListener.despawnAllay: id {} not resolvable/alive (found={}) -- just clearing the binding",
                     id, allay);
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(server, data.summonedAllayId());
             stack.set(ModItems.ALLAY_BOTTLE_DATA.get(), data.withSummonedAllayId(Optional.empty()));
             return;
         }
@@ -165,6 +167,7 @@ public final class SummonDimensionChangeListener {
         UUID id = data.summonedCompanionId().get();
         Entity companion = SummoningDistanceTicker.resolveTracked(server, id);
         if (!(companion instanceof net.minecraft.world.entity.LivingEntity livingCompanion) || !companion.isAlive()) {
+            com.github.cerealklla.lyfe.summoning.OrphanedSummons.mark(server, data.summonedCompanionId());
             stack.set(ModItems.COMPANION_TOKEN_DATA.get(), data.withSummonedCompanionId(Optional.empty()));
             return;
         }
@@ -181,7 +184,8 @@ public final class SummonDimensionChangeListener {
         double attackDamage = livingCompanion.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) != null
                 ? livingCompanion.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) : 0.0;
         com.github.cerealklla.lyfe.companion.CompanionTokenData updated =
-                data.withEquipmentAndStats(equipment, maxHealth, attackDamage).withSummonedCompanionId(Optional.empty());
+                data.withEquipmentAndStats(equipment, maxHealth, attackDamage).withSummonedCompanionId(Optional.empty())
+                        .withSpellState(com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState.capture(livingCompanion));
         stack.set(ModItems.COMPANION_TOKEN_DATA.get(), updated);
         companion.ejectPassengers();
         companion.discard();
