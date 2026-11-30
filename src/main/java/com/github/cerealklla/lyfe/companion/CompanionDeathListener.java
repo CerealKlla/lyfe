@@ -48,6 +48,7 @@ public final class CompanionDeathListener {
             stack.set(ModItems.COMPANION_TOKEN_DATA.get(),
                     data.withSummonedCompanionId(Optional.empty())
                             .withCooldownEndEpochMillis(cooldownEnd)
+                            .withSpellState(com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState.capture(event.getEntity()))
                             .withMountItem(CompanionTokenItem.despawnMount(level, data.mountItem())));
             return;
         }

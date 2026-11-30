@@ -45,6 +45,7 @@ public final class FireballCasting {
 
         FireballProjectile projectile = new FireballProjectile(level, caster);
         projectile.setDamage(damageForTier(SpellCasting.grantingTier(caster, SpellIds.FIREBALL)));
+        projectile.setAspects(com.github.cerealklla.lyfe.magician.aspect.AspectBonuses.of(caster, SpellIds.FIREBALL));
         projectile.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0.0F, LAUNCH_SPEED, 0.0F);
         level.addFreshEntity(projectile);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),

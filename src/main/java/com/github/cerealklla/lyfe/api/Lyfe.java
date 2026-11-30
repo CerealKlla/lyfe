@@ -637,7 +637,8 @@ public final class Lyfe {
         stack.set(com.github.cerealklla.lyfe.registration.ModItems.COMPANION_TOKEN_DATA.get(),
                 new com.github.cerealklla.lyfe.companion.CompanionTokenData(
                         entityTypeId, equipment, maxHealth, attackDamage, 0L, java.util.Optional.empty(), displayName,
-                        net.minecraft.world.item.ItemStack.EMPTY));
+                        net.minecraft.world.item.ItemStack.EMPTY,
+                        com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState.capture(hiredNpc)));
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
@@ -719,6 +720,38 @@ public final class Lyfe {
         var spell = com.github.cerealklla.lyfe.magician.SpellCasting.pickSpellFor(caster, target, true);
         return spell.isPresent() && com.github.cerealklla.lyfe.magician.SpellCasting.attemptCast(caster, spell.get(), target)
                 == com.github.cerealklla.lyfe.magician.SparkOfLifeCasting.CastResult.SUCCESS;
+    }
+
+    /**
+     * Sets an NPC's spell profile for Spell Aspects (design doc Sections 30.3/30.4) -- Guards: a fixed
+     * mastery from their stand's Spell Mastery Training, and every spell at {@code aspectLevel} (capped
+     * at each spell's own maximum) with a random, locked mix drawn from {@code seed}. Pass
+     * {@code fixedMastery} &lt; 0 to keep the NPC's current fixed mastery (used when only the Aspect
+     * level changes, e.g. a Guardhouse plot's Tier was raised -- "the new mix position will be
+     * randomized again").
+     */
+    public static void setNpcSpellProfile(net.minecraft.world.entity.LivingEntity npc, int fixedMastery, int aspectLevel, long seed) {
+        var aspects = npc.getData(ModAttachments.SPELL_ASPECTS);
+        if (fixedMastery >= 0) {
+            aspects.setFixedMastery(fixedMastery);
+        }
+        java.util.Random random = new java.util.Random(seed);
+        for (net.minecraft.resources.Identifier spellId : com.github.cerealklla.lyfe.magician.SpellIds.ALL) {
+            int level = Math.max(0, Math.min(aspectLevel,
+                    com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.maxAspectLevel(spellId)));
+            aspects.set(spellId, level, com.github.cerealklla.lyfe.magician.aspect.RandomMix.weights(level + 1, random));
+        }
+    }
+
+    /**
+     * Rolls a Companion's starting Spell Aspects (design doc Section 30.3) -- Settlemynts calls this when
+     * a Tavern NPC appears for hire, with its Tavern's Tier. Every Companion also starts tracking its own
+     * spell mastery from 0 ("Companions DO gain spell mastery points just like the player"), so this is
+     * worth calling at any Tier. A rolled spell's mix starts fully on its first stat; the hiring player
+     * can re-mix it later. Does nothing if the NPC was already rolled.
+     */
+    public static void rollCompanionSpellAspects(net.minecraft.world.entity.LivingEntity npc, int tavernTier, long seed) {
+        com.github.cerealklla.lyfe.magician.aspect.CompanionAspects.rollIfNew(npc, tavernTier, seed);
     }
 
     /**

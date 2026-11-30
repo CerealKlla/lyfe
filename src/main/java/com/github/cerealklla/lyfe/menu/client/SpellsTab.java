@@ -32,7 +32,27 @@ public final class SpellsTab implements NuclyusMenu {
     private static final int NAME_COLOR = 0xFFE0E0E0;
     private static final int STAT_COLOR = 0xFF9090FF;
 
-    private record Row(String name, int level, int maxLevel, Component tooltip) {
+    private record Row(Identifier spellId, String name, int level, int maxLevel, Component tooltip) {
+    }
+
+    private net.minecraft.client.gui.screens.Screen host;
+
+    @Override
+    public void attachHost(net.minecraft.client.gui.screens.Screen host) {
+        this.host = host;
+    }
+
+    /** Clicking a spell opens its Spell Aspects mixing page (design doc Section 30). */
+    @Override
+    public boolean mouseClicked(net.minecraft.client.renderer.Rect2i area, net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        int top = area.getY() + MARGIN;
+        int index = (int) Math.floor((event.y() - top + scrollOffset) / ROW_HEIGHT);
+        if (event.y() < top || index < 0 || index >= rows.size()) {
+            return false;
+        }
+        net.minecraft.client.Minecraft.getInstance().setScreen(new com.github.cerealklla.lyfe.magician.aspect.client.SpellAspectScreen(
+                net.minecraft.client.Minecraft.getInstance().screen, rows.get(index).spellId()));
+        return true;
     }
 
     private List<Row> rows = List.of();
@@ -73,8 +93,9 @@ public final class SpellsTab implements NuclyusMenu {
                 }
             }
             Component tooltip = Component.literal(String.format(Locale.ROOT,
-                    "%s -- %d mana, %.1fs cooldown.", displayName(spellId), manaCost, cooldownSeconds) + detail);
-            built.add(new Row(displayName(spellId), level, SpellProficiencyCurve.MAX_LEVEL, tooltip));
+                    "%s -- %d mana, %.1fs cooldown.", displayName(spellId), manaCost, cooldownSeconds) + detail + " Click to view its Aspects.");
+            int aspectLevel = player.getData(ModAttachments.SPELL_ASPECTS).level(spellId);
+            built.add(new Row(spellId, SpellIds.displayName(spellId, aspectLevel), level, SpellProficiencyCurve.MAX_LEVEL, tooltip));
         }
         rows = built;
         scrollOffset = 0;

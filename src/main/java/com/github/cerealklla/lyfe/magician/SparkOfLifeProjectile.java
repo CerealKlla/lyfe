@@ -81,6 +81,17 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
         this.healAmount = heal;
     }
 
+    // Spell Aspects (design doc 30.6 / 31.3), fixed at cast time like the damage and heal above.
+    private com.github.cerealklla.lyfe.magician.aspect.AspectBonuses aspects;
+
+    public void setAspects(com.github.cerealklla.lyfe.magician.aspect.AspectBonuses aspects) {
+        this.aspects = aspects;
+    }
+
+    private double aspect(int corner) {
+        return aspects == null ? 0.0 : aspects.get(corner);
+    }
+
     @Override
     protected Item getDefaultItem() {
         return Items.GLOWSTONE_DUST;
@@ -131,6 +142,50 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
         }
     }
 
+    /** Fraction of the effect an AoE target (anyone but the one directly hit) gets -- design doc 30.6. */
+    private static final float AOE_SHARE = 0.5F;
+
+    /** Heal over Time Aspect as the Rejuvenation buff (design doc 31.3), scaled by {@code share}. */
+    private void applyRejuvenation(LivingEntity target, double share) {
+        double total = aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.SOL_HOT) * share;
+        int amplifier = RejuvenationMobEffect.amplifierFor(total);
+        if (amplifier >= 0) {
+            target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    com.github.cerealklla.lyfe.registration.ModMobEffects.REJUVENATION,
+                    RejuvenationMobEffect.DURATION_TICKS, amplifier, false, true));
+        }
+    }
+
+    /**
+     * Heal AoE Aspect (design doc 31.3, user: "any spell hitting an AoE needs to hit all targets in the
+     * area appropriately... the enemies would take damage and the allies would be healed"). Everyone in
+     * the radius around the target hit, other than that target, gets half: enemies one damage hit (never
+     * a damage-over-time), allies half the heal plus half the Heal over Time buff. No Proficiency for
+     * these extra targets.
+     */
+    private void applyAreaOfEffect(LivingEntity caster, LivingEntity directTarget) {
+        double radius = aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.SOL_AOE);
+        if (radius <= 0.0 || !(level() instanceof net.minecraft.server.level.ServerLevel)) {
+            return;
+        }
+        float flat = (float) aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.SOL_FLAT_HEAL);
+        var box = directTarget.getBoundingBox().inflate(radius);
+        for (LivingEntity other : level().getEntitiesOfClass(LivingEntity.class, box,
+                e -> e != directTarget && e.isAlive() && e.distanceToSqr(directTarget) <= radius * radius)) {
+            for (SpellEffect effect : Spells.SPARK_OF_LIFE.effects()) {
+                if (!SpellTargeting.matches(effect.targetList(), caster, other)
+                        || TagEffectivenessTable.multiplierFor(effect.combinedTags(), other) <= 0.0F) {
+                    continue;
+                }
+                boolean heal = effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE;
+                float magnitude = ((heal ? healAmount : fixedDamage) + flat) * AOE_SHARE;
+                if (effect.apply(caster, other, magnitude, this) && heal) {
+                    applyRejuvenation(other, AOE_SHARE);
+                }
+            }
+        }
+    }
+
     /**
      * Iterates {@link Spells#SPARK_OF_LIFE}'s effects (design doc Section 24's generic Spell/
      * SpellEffect model, replacing this class's original hardcoded ally/enemy + heal/damage
@@ -157,8 +212,13 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
                 blockedEffect = effect;
                 continue;
             }
-            float magnitude = effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE ? healAmount : fixedDamage;
+            // Flat Heal adds to both the heal and the one damage hit (design doc 31.3, user: "a").
+            float flat = (float) aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.SOL_FLAT_HEAL);
+            float magnitude = (effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE ? healAmount : fixedDamage) + flat;
             boolean effective = effect.apply(caster, target, magnitude, this);
+            if (effective && effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE) {
+                applyRejuvenation(target, 1.0);
+            }
             if (effective) {
                 appliedAnything = true;
                 // Spell Proficiency (per-spell cost/cooldown reduction, AND -- as of 2026-10-21 --
@@ -166,8 +226,8 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
                 // heal/overheal-only -- explicit user spec: "Spark of Life Proficiency gain when
                 // specifically hitting Spark of Life on a target and that target actually being
                 // healed/overhealed." Damaging an enemy grants nothing toward it.
-                if (effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE && caster instanceof ServerPlayer player) {
-                    MagicianListener.grantProgress(player, SpellIds.SPARK_OF_LIFE, SpellProficiencyCurve.PROGRESS_PER_CAST);
+                if (effect == SpellEffects.HEAL_ORGANIC_ALLY_LIFE) {
+                    MagicianListener.grantProgressAny(caster, SpellIds.SPARK_OF_LIFE, SpellProficiencyCurve.PROGRESS_PER_CAST);
                 }
             }
         }
@@ -176,6 +236,7 @@ public final class SparkOfLifeProjectile extends ThrowableItemProjectile {
             player.sendSystemMessage(Component.literal(
                     target.getDisplayName().getString() + " cannot be " + blockedEffect.feedbackVerb() + "."));
         }
+        applyAreaOfEffect(caster, target);
         discard();
     }
 }

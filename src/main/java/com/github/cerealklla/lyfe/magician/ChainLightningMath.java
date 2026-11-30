@@ -54,6 +54,22 @@ public final class ChainLightningMath {
     }
 
     /**
+     * Damage for hit {@code hitIndex} with a custom per-bounce change (base {@link #BASE_PER_BOUNCE_CHANGE},
+     * raised by the Falloff Reduction Aspect -- design doc 30.6). The 60% floor applies only while the net
+     * change is a loss; a positive change grows without cap.
+     */
+    public static float hitDamage(float startingDamage, int hitIndex, double perBounceChange) {
+        double factor = 1.0 + perBounceChange * Math.max(0, hitIndex);
+        if (perBounceChange < 0) {
+            factor = Math.max(MIN_DAMAGE_FRACTION, factor);
+        }
+        return (float) (startingDamage * factor);
+    }
+
+    /** The base per-bounce change: -5%. */
+    public static final double BASE_PER_BOUNCE_CHANGE = -FALLOFF_PER_BOUNCE;
+
+    /**
      * The bounce-target rule (answers 4 and 5): {@code candidatesByDistance} is every eligible enemy
      * within {@link #BOUNCE_RADIUS} of the target just hit, nearest first, NOT including that target
      * itself. Nearest un-Shocked one wins; if every candidate is Shocked, the nearest Shocked one; if

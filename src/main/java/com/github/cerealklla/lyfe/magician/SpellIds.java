@@ -37,6 +37,11 @@ public final class SpellIds {
         };
     }
 
+    /** The spell's name with its Aspect level, e.g. "Chain Lightning +2" (design doc 30.1); plain name at +0. */
+    public static String displayName(Identifier spellId, int aspectLevel) {
+        return aspectLevel > 0 ? displayName(spellId) + " +" + aspectLevel : displayName(spellId);
+    }
+
     /** One-line tooltip description, shared by every item that grants the spell. */
     public static String description(Identifier spellId) {
         return switch (spellId.getPath()) {

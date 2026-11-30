@@ -55,6 +55,44 @@ public final class FireballProjectile extends ThrowableItemProjectile {
         this.fixedDamage = damage;
     }
 
+    // Spell Aspects (design doc 30.6 / 31.3), fixed at cast time.
+    private com.github.cerealklla.lyfe.magician.aspect.AspectBonuses aspects;
+
+    public void setAspects(com.github.cerealklla.lyfe.magician.aspect.AspectBonuses aspects) {
+        this.aspects = aspects;
+    }
+
+    private double aspect(int corner) {
+        return aspects == null ? 0.0 : aspects.get(corner);
+    }
+
+    /** Damage of a direct hit, with the Flat Damage Aspect. */
+    private float directDamage() {
+        return fixedDamage + (float) aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.FB_FLAT_DAMAGE);
+    }
+
+    /**
+     * Damage AoE Aspect (design doc 31.3): on any impact, every enemy in the radius around the impact
+     * point -- other than the one hit directly -- takes one hit of half the direct damage, and no burn
+     * ("An Enemy in the AoE takes 1 damage application, even if there is a time component").
+     */
+    private void applyAreaOfEffect(LivingEntity caster, LivingEntity directTarget) {
+        double radius = aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.FB_AOE);
+        if (radius <= 0.0) {
+            return;
+        }
+        var box = getBoundingBox().inflate(radius);
+        for (LivingEntity other : level().getEntitiesOfClass(LivingEntity.class, box,
+                e -> e != directTarget && e.isAlive() && e.distanceToSqr(this) <= radius * radius)) {
+            for (SpellEffect effect : Spells.FIREBALL.effects()) {
+                if (SpellTargeting.matches(effect.targetList(), caster, other)
+                        && TagEffectivenessTable.multiplierFor(effect.combinedTags(), other) > 0.0F) {
+                    effect.apply(caster, other, directDamage() * 0.5F, this);
+                }
+            }
+        }
+    }
+
     @Override
     protected Item getDefaultItem() {
         return Items.FIRE_CHARGE;
@@ -90,6 +128,9 @@ public final class FireballProjectile extends ThrowableItemProjectile {
                 && BaseFireBlock.canBePlacedAt(level(), firePos, hitResult.getDirection())) {
             level().setBlockAndUpdate(firePos, BaseFireBlock.getState(level(), firePos));
         }
+        if (getOwner() instanceof LivingEntity caster) {
+            applyAreaOfEffect(caster, null);
+        }
         impactBurst();
         discard();
     }
@@ -108,13 +149,14 @@ public final class FireballProjectile extends ThrowableItemProjectile {
                     || TagEffectivenessTable.multiplierFor(effect.combinedTags(), target) <= 0.0F) {
                 continue;
             }
-            if (effect.apply(caster, target, fixedDamage, this)) {
-                target.igniteForSeconds(BASE_BURN_SECONDS);
-                if (caster instanceof ServerPlayer player) {
-                    MagicianListener.grantProgress(player, SpellIds.FIREBALL, SpellProficiencyCurve.PROGRESS_PER_CAST);
-                }
+            if (effect.apply(caster, target, directDamage(), this)) {
+                // Fixed 2 s base burn plus the Damage over Time Aspect (design doc 31).
+                target.igniteForSeconds(BASE_BURN_SECONDS
+                        + (float) aspect(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.FB_DOT));
+                MagicianListener.grantProgressAny(caster, SpellIds.FIREBALL, SpellProficiencyCurve.PROGRESS_PER_CAST);
             }
         }
+        applyAreaOfEffect(caster, target);
         impactBurst();
         discard();
     }

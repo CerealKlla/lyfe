@@ -78,6 +78,10 @@ public final class CompanionTokenScreen extends AbstractContainerScreen<Companio
 
         addRenderableWidget(Button.builder(Component.literal("Rename"), b -> rename())
                 .bounds(x + 130, y + 20, 60, 20).build());
+        // Spell Aspects (design doc 30.3): the Companion's spells tab. Closes this menu properly first,
+        // then opens the spells screen (which needs the Companion summoned).
+        addRenderableWidget(Button.builder(Component.literal("Spells"), b -> openSpells())
+                .bounds(x + imageWidth - 60, y - 22, 60, 20).build());
     }
 
     private void rename() {
@@ -125,6 +129,16 @@ public final class CompanionTokenScreen extends AbstractContainerScreen<Companio
         double healthRegen = companion.getAttributeValue(com.github.cerealklla.lyfe.registration.ModAttributes.HEALTH_REGEN);
         graphics.text(font, String.format(Locale.ROOT, "Health Regen: +%.1f/s", healthRegen),
                 10, STATS_TOP_Y + STATS_LINE_HEIGHT * 4, TEXT_COLOR, false);
+    }
+
+    private void openSpells() {
+        LivingEntity companion = resolveLiveCompanion();
+        if (companion == null) {
+            return;
+        }
+        int id = companion.getId();
+        onClose();
+        Minecraft.getInstance().setScreen(new com.github.cerealklla.lyfe.magician.aspect.client.CompanionSpellsScreen(null, id));
     }
 
     private LivingEntity resolveLiveCompanion() {

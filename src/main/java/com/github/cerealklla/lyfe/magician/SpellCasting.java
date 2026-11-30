@@ -33,10 +33,23 @@ public final class SpellCasting {
     private SpellCasting() {
     }
 
-    /** A player's tracked Proficiency level for {@code spellId}; NPCs always read a flat 1 (explicit spec, Section 24). */
+    /**
+     * {@code caster}'s mastery (Proficiency level) for {@code spellId}: a player's tracked progress; an NPC
+     * with a fixed mastery (Guards' Spell Mastery Training, design doc 30.4) reads that; an NPC with its
+     * own tracked progress (Companions, 30.3) reads that; any other NPC reads a flat 1 (Section 24).
+     * Works client-side too (the Spells screen), since both attachments are synced.
+     */
     public static int proficiencyLevel(LivingEntity caster, Identifier spellId) {
-        if (caster instanceof ServerPlayer player) {
+        if (caster instanceof net.minecraft.world.entity.player.Player player) {
             return SpellProficiencyCurve.levelForProgress(player.getData(ModAttachments.PLAYER_SPELL_PROFICIENCY).progress(spellId));
+        }
+        var aspects = caster.getExistingData(ModAttachments.SPELL_ASPECTS).orElse(null);
+        if (aspects != null && aspects.fixedMastery() >= 0) {
+            return aspects.fixedMastery();
+        }
+        var progress = caster.getExistingData(ModAttachments.PLAYER_SPELL_PROFICIENCY).orElse(null);
+        if (progress != null) {
+            return SpellProficiencyCurve.levelForProgress(progress.progress(spellId));
         }
         return 1;
     }

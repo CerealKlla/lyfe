@@ -56,6 +56,10 @@ public final class AllayBindListener {
         String name = payload.name().isBlank() ? "Allay" : payload.name();
         allay.setCustomName(Component.literal(name));
 
+        // Spell Aspects (design doc 30.3): an Allay rolls its Companion Aspects once, at first bottling, as
+        // if from a Tier 5 Tavern -- saved with the rest of its state below.
+        com.github.cerealklla.lyfe.magician.aspect.CompanionAspects.rollIfNew(allay,
+                com.github.cerealklla.lyfe.magician.aspect.CompanionAspectRoll.ALLAY_TAVERN_TIER, allay.getRandom().nextLong());
         CompoundTag savedState = AllayCapture.capture(allay, level);
         allay.discard();
 

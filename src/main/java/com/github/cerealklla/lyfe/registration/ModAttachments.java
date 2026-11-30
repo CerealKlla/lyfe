@@ -207,6 +207,18 @@ public final class ModAttachments {
                     .build()
     );
 
+    // Spell Aspects (design doc Section 30, 2026-11-29) -- per-spell Aspect level, saved mix and last
+    // Save time. Any LivingEntity (players now; Guards and Companions later). Persisted, kept on death,
+    // synced so the mixing screen can read it client-side.
+    public static final Supplier<AttachmentType<com.github.cerealklla.lyfe.magician.aspect.SpellAspects>> SPELL_ASPECTS = ATTACHMENT_TYPES.register(
+            "spell_aspects",
+            () -> AttachmentType.builder(holder -> new com.github.cerealklla.lyfe.magician.aspect.SpellAspects())
+                    .serialize(com.github.cerealklla.lyfe.magician.aspect.SpellAspects.CODEC)
+                    .copyOnDeath()
+                    .sync(ByteBufCodecs.fromCodecWithRegistries(com.github.cerealklla.lyfe.magician.aspect.SpellAspects.CODEC.codec()))
+                    .build()
+    );
+
     // In-memory only, same reasoning as MOB_ASSIST_MARKERS/COMBAT_STATE above. Attached to any
     // LivingEntity, not just Player -- see magician.SpellCooldowns.
     public static final Supplier<AttachmentType<SpellCooldowns>> SPELL_COOLDOWNS = ATTACHMENT_TYPES.register(

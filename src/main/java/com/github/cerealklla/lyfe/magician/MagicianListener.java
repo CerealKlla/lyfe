@@ -112,9 +112,38 @@ public final class MagicianListener {
      * desync Magician's level from the real sum the next time this runs. Still sends the same XP-bar
      * HUD popup {@code addXp} would have, for UX parity with every other skill.
      */
-    private static void syncLevelToProficiencySum(ServerPlayer player, PlayerSpellProficiency proficiency) {
+    /**
+     * Grants spell mastery progress to any caster: a player as before (HUD + Magician); a Companion or
+     * Allay that tracks its own mastery (design doc 30.3: "Companions DO gain spell mastery points just
+     * like the player"); never a Guard, whose mastery is fixed by training ("Guards won't gain mastery
+     * over time from spell casting"). Other NPCs track nothing.
+     */
+    public static void grantProgressAny(net.minecraft.world.entity.LivingEntity caster, Identifier spellId, int amount) {
+        if (caster instanceof ServerPlayer player) {
+            grantProgress(player, spellId, amount);
+            return;
+        }
+        var aspects = caster.getExistingData(ModAttachments.SPELL_ASPECTS).orElse(null);
+        if (aspects != null && aspects.fixedMastery() >= 0) {
+            return;
+        }
+        caster.getExistingData(ModAttachments.PLAYER_SPELL_PROFICIENCY).ifPresent(progress -> {
+            progress.addProgress(spellId, amount);
+            caster.syncData(ModAttachments.PLAYER_SPELL_PROFICIENCY);
+        });
+    }
+
+    /** Re-runs the Magician sync after something other than casting changed the total (a Spell Aspects unlock). */
+    public static void resyncMagician(ServerPlayer player) {
+        syncLevelToProficiencySum(player, player.getData(ModAttachments.PLAYER_SPELL_PROFICIENCY));
+    }
+
+    static void syncLevelToProficiencySum(ServerPlayer player, PlayerSpellProficiency proficiency) {
         var skills = player.getData(ModAttachments.PLAYER_SKILLS);
-        long desiredXp = proficiency.totalProficiencyLevel();
+        // Spell Aspects (2026-11-29): an unlock resets that spell's mastery to 0, so each Aspect level
+        // counts as the 25 mastery levels spent on it -- Magician never drops on a reset.
+        long desiredXp = proficiency.totalProficiencyLevel()
+                + (long) SpellProficiencyCurve.MAX_LEVEL * player.getData(ModAttachments.SPELL_ASPECTS).totalLevels();
         long currentXp = skills.getXp(Skills.MAGICIAN_ID);
         if (desiredXp <= currentXp) {
             return;

@@ -301,6 +301,22 @@ public class LyfeMod {
                 (payload, context) -> com.github.cerealklla.lyfe.magician.client.ClientSpellProficiencyBarState.onProgress(
                         payload.spellId(), payload.oldProgress(), payload.newProgress()));
 
+        // Spell Aspects (design doc Section 30, 2026-11-29) -- Save mix / unlock next Aspect.
+        event.registrar("1").playToServer(com.github.cerealklla.lyfe.magician.aspect.SaveSpellAspectMixPayload.TYPE,
+                com.github.cerealklla.lyfe.magician.aspect.SaveSpellAspectMixPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        com.github.cerealklla.lyfe.magician.aspect.SpellAspectService.saveMix(serverPlayer, payload.targetEntityId(), payload.spellId(), payload.weights());
+                    }
+                });
+        event.registrar("1").playToServer(com.github.cerealklla.lyfe.magician.aspect.UnlockSpellAspectPayload.TYPE,
+                com.github.cerealklla.lyfe.magician.aspect.UnlockSpellAspectPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        com.github.cerealklla.lyfe.magician.aspect.SpellAspectService.unlockNext(serverPlayer, payload.targetEntityId(), payload.spellId());
+                    }
+                });
+
         // Summoning Stone bind flow (design doc Section 26) -- mirrors Recallcinite's own
         // validate -> open-confirm -> re-validate-and-finalize shape.
         event.registrar("1").playToServer(com.github.cerealklla.lyfe.summoning.RequestMountBindPayload.TYPE,

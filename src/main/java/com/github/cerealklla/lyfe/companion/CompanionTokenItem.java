@@ -127,6 +127,13 @@ public final class CompanionTokenItem extends Item {
         var back = player.getLookAngle().scale(-SUMMON_BACK_OFFSET_BLOCKS);
         companion.snapTo(player.getX() + back.x, player.getY(), player.getZ() + back.z, player.getYRot(), 0.0F);
         applyLoadout(companion, data);
+        // Spell Aspects (design doc 30.3): bring back its Aspects and earned mastery. A token from before
+        // this existed has none -- it still starts tracking mastery from 0 from now on.
+        com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState.restore(companion, data.spellState());
+        if (!companion.hasData(com.github.cerealklla.lyfe.registration.ModAttachments.PLAYER_SPELL_PROFICIENCY)) {
+            companion.setData(com.github.cerealklla.lyfe.registration.ModAttachments.PLAYER_SPELL_PROFICIENCY,
+                    new com.github.cerealklla.lyfe.magician.PlayerSpellProficiency());
+        }
         var manaRegen = companion.getAttribute(com.github.cerealklla.lyfe.registration.ModAttributes.MANA_REGEN);
         if (manaRegen != null && manaRegen.getBaseValue() < MIN_COMPANION_BASE_MANA_REGEN) {
             manaRegen.setBaseValue(MIN_COMPANION_BASE_MANA_REGEN);
@@ -220,6 +227,7 @@ public final class CompanionTokenItem extends Item {
         stack.set(ModItems.COMPANION_TOKEN_DATA.get(), data
                 .withEquipmentAndStats(equipment, maxHealth, attackDamage)
                 .withSummonedCompanionId(Optional.empty())
+                .withSpellState(com.github.cerealklla.lyfe.magician.aspect.CompanionSpellState.capture(companion))
                 .withMountItem(despawnMount(level, data.mountItem())));
         companion.discard();
     }

@@ -95,6 +95,7 @@ public final class SparkOfLifeCasting {
         // explicit user correction, 2026-10-22, "spells should not lose damage as they fly."
         projectile.setDamage((int) Math.ceil(launchSpeed * SparkOfLifeProjectile.BASE_DAMAGE));
         projectile.setHeal(SpellEffects.sparkOfLifeHeal(SpellCasting.grantingTier(caster, SpellIds.SPARK_OF_LIFE)));
+        projectile.setAspects(com.github.cerealklla.lyfe.magician.aspect.AspectBonuses.of(caster, SpellIds.SPARK_OF_LIFE));
         projectile.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0.0F, launchSpeed, LAUNCH_INACCURACY);
         level.addFreshEntity(projectile);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),

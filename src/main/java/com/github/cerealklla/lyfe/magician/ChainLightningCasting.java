@@ -55,6 +55,9 @@ public final class ChainLightningCasting {
         final ServerLevel level;
         final LivingEntity caster;
         final float startingDamage;
+        // Aspect-adjusted (design doc 30.6): Shocked-consume bonus and per-bounce damage change.
+        float shockBonus = ChainLightningMath.SHOCKED_BONUS_DAMAGE;
+        double perBounceChange = ChainLightningMath.BASE_PER_BOUNCE_CHANGE;
         LivingEntity current;
         Vec3 lastPoint;
         int hitIndex;
@@ -103,8 +106,13 @@ public final class ChainLightningCasting {
 
         // Item Tier adds +1 HP per Tier above 1 to the first hit (design doc Section 31.1).
         float tierBonus = SpellCasting.grantingTier(caster, SpellIds.CHAIN_LIGHTNING) - 1;
-        Chain chain = new Chain(level, caster, ChainLightningMath.startingDamage(level0, tierBonus),
-                ChainLightningMath.bounces(level0, 0));
+        // Spell Aspects (design doc 30.6): each corner's bonus, already scaled by the saved mix.
+        var aspects = com.github.cerealklla.lyfe.magician.aspect.AspectBonuses.of(caster, SpellIds.CHAIN_LIGHTNING);
+        Chain chain = new Chain(level, caster,
+                ChainLightningMath.startingDamage(level0, tierBonus + (float) aspects.get(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.CL_DAMAGE)),
+                ChainLightningMath.bounces(level0, (int) Math.round(aspects.get(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.CL_BOUNCES))));
+        chain.shockBonus += (float) aspects.get(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.CL_SHOCK_BURST);
+        chain.perBounceChange += aspects.get(com.github.cerealklla.lyfe.magician.aspect.SpellAspectDefinitions.CL_FALLOFF) / 100.0;
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
                 SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 1.8F);
         strike(chain, target, caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.5)));
@@ -172,20 +180,20 @@ public final class ChainLightningCasting {
         drawArc(chain.level, from, to);
         chain.level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 1.7F);
 
-        float damage = ChainLightningMath.hitDamage(chain.startingDamage, chain.hitIndex);
+        float damage = ChainLightningMath.hitDamage(chain.startingDamage, chain.hitIndex, chain.perBounceChange);
         boolean consumed = false;
         if (chain.hitIndex > 0 && shocked(target)) {
             target.removeEffect(ModMobEffects.SHOCKED);
-            damage += ChainLightningMath.SHOCKED_BONUS_DAMAGE;
+            damage += chain.shockBonus;
             consumed = true;
         }
         boolean landed = SpellEffects.DAMAGE_ENEMY_LIGHTNING.apply(chain.caster, target, damage, null);
         if (!consumed && target.isAlive()) {
             target.addEffect(new MobEffectInstance(ModMobEffects.SHOCKED, ChainLightningMath.SHOCKED_DURATION_TICKS, 0, false, true));
         }
-        if (landed && !chain.progressGranted && chain.caster instanceof ServerPlayer player) {
+        if (landed && !chain.progressGranted) {
             chain.progressGranted = true;
-            MagicianListener.grantProgress(player, SpellIds.CHAIN_LIGHTNING, SpellProficiencyCurve.PROGRESS_PER_CAST);
+            MagicianListener.grantProgressAny(chain.caster, SpellIds.CHAIN_LIGHTNING, SpellProficiencyCurve.PROGRESS_PER_CAST);
         }
         chain.current = target;
         chain.lastPoint = to;

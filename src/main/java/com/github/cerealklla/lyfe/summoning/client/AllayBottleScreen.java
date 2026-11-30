@@ -66,6 +66,9 @@ public final class AllayBottleScreen extends AbstractContainerScreen<AllayBottle
 
         addRenderableWidget(Button.builder(Component.literal("Rename"), b -> rename())
                 .bounds(x + 116, y + 20, 50, 20).build());
+        // Spell Aspects (design doc 30.3): an Allay is a full Companion -- same spells tab.
+        addRenderableWidget(Button.builder(Component.literal("Spells"), b -> openSpells())
+                .bounds(x + imageWidth - 60, y - 22, 60, 20).build());
     }
 
     private void rename() {
@@ -105,6 +108,16 @@ public final class AllayBottleScreen extends AbstractContainerScreen<AllayBottle
         double healthRegen = allay.getAttributeValue(ModAttributes.HEALTH_REGEN);
         graphics.text(font, String.format(Locale.ROOT, "Health Regen: +%.1f/s", healthRegen),
                 10, STATS_TOP_Y + STATS_LINE_HEIGHT * 3, TEXT_COLOR, false);
+    }
+
+    private void openSpells() {
+        LivingEntity allay = resolveLiveAllay();
+        if (allay == null) {
+            return;
+        }
+        int id = allay.getId();
+        onClose();
+        Minecraft.getInstance().setScreen(new com.github.cerealklla.lyfe.magician.aspect.client.CompanionSpellsScreen(null, id));
     }
 
     /** {@code null} if no Allay is currently summoned, or it's no longer loaded (gone out of render distance, despawned, etc.). */

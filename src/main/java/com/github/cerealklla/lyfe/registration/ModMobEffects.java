@@ -38,6 +38,11 @@ public final class ModMobEffects {
             "summoning_sickness",
             () -> new SummoningSicknessMobEffect(MobEffectCategory.HARMFUL, 0x4B2E5A));
 
+    // Spark of Life's Heal over Time Aspect (design doc Section 30.6) -- see RejuvenationMobEffect.
+    public static final DeferredHolder<MobEffect, com.github.cerealklla.lyfe.magician.RejuvenationMobEffect> REJUVENATION = MOB_EFFECTS.register(
+            "rejuvenation",
+            () -> new com.github.cerealklla.lyfe.magician.RejuvenationMobEffect(MobEffectCategory.BENEFICIAL, 0x7CFC9A));
+
     // Chain Lightning's "Shocked" debuff (design doc Section 29, 2026-11-29) -- see ShockedMobEffect's own doc.
     public static final DeferredHolder<MobEffect, com.github.cerealklla.lyfe.magician.ShockedMobEffect> SHOCKED = MOB_EFFECTS.register(
             "shocked",

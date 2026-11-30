@@ -472,3 +472,13 @@ fireball, Tier + 4 HP, 2 s burn, lights struck wood, never breaks blocks) plus t
 minimum) -- fixes Spark of Life ignoring a Focus's Tier. NPCs now try mainhand then offhand spells.
 Allay spell AI limited to Spark-of-Life items. Spell Aspects (Section 30) designed, not built.
 `./gradlew build`/`test` green, whole-suite `runServer` boot-smoke-test clean. **Not yet live-tested.**
+
+**Spell Aspects built, 2026-11-29** (see [context/design-document.md](context/design-document.md)
+Section 30, 30.8 = build-time decisions; [context/classes/SpellAspects.md](context/classes/SpellAspects.md))
+-- mastery-25 reset unlocks the next Aspect ("+N"); mixing page (click a spell in the Spells tab) with
+slider/Wachspress pad and Save costs; every corner wired into Chain Lightning, Spark of Life (incl. new
+Rejuvenation HoT buff and two-sided AoE) and Fireball (burn time, AoE). NPCs: Guards get fixed mastery
+and a random locked mix (Settlemynts), Tavern Companions and Allays roll Aspects, gain mastery from
+casting, and are mixed via a "Spells" button on their token/bottle screen; Companion Tokens now carry
+that state between summons. 11 new unit tests. Whole-suite `runServer` boot-smoke-test clean. **Not
+yet live-tested or deployed.**

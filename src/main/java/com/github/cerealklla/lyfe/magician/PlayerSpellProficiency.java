@@ -40,6 +40,11 @@ public final class PlayerSpellProficiency {
         return progress.getOrDefault(spellId, 0);
     }
 
+    /** Drops {@code spellId}'s progress back to 0 -- the Spell Aspects reset (design doc Section 30). */
+    public void reset(Identifier spellId) {
+        progress.remove(spellId);
+    }
+
     /** Adds {@code amount} progress toward {@code spellId} and returns the new cumulative total. */
     public int addProgress(Identifier spellId, int amount) {
         int updated = progress(spellId) + amount;

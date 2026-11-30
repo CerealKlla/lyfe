@@ -142,6 +142,9 @@ public final class AllayBottleItem extends Item {
         // every future summon, not just the first one after a rename.
         allay.setCustomName(Component.literal(data.displayName()));
         AllayEquipment.applyEquipAndGather(allay, data.equipItem(), data.gatherItem(), player.getUUID());
+        // Spell Aspects (design doc 30.3): an Allay bottled before Aspects existed rolls them now, once.
+        com.github.cerealklla.lyfe.magician.aspect.CompanionAspects.rollIfNew(allay,
+                com.github.cerealklla.lyfe.magician.aspect.CompanionAspectRoll.ALLAY_TAVERN_TIER, allay.getRandom().nextLong());
         AllayGoalInjectionListener.reassessSpellGoal(allay);
 
         stack.set(ModItems.ALLAY_BOTTLE_DATA.get(), data.withSummonedAllayId(Optional.of(allay.getUUID())));
