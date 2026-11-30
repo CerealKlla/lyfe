@@ -346,6 +346,21 @@ public final class MinimapOverlay implements GuiLayer {
         }
         int blitLeft = left + shiftX;
         int blitTop = top + shiftZ;
+        int cropU = cropOffset;
+        int cropV = cropOffset;
+        if (inWyrldSpace && sampledRadius > 0) {
+            // Zoomed view: move the crop window itself to follow the player's drift from the
+            // sampled center, instead of shifting the already-cropped image on screen -- shifting a
+            // crop leaves an empty strip along the edge it moved away from (2026-11-30, same fix as
+            // maybeResampleWyrldRoom's player-centered sample).
+            double imagePixelsPerBlock = ClientTerrainSampler.IMAGE_SIZE / (sampledRadius * 2.0);
+            cropU = Math.clamp(cropOffset + (int) Math.round((player.getX() - ClientMinimapState.sampledCenterX()) * imagePixelsPerBlock),
+                    0, ClientTerrainSampler.IMAGE_SIZE - cropSize);
+            cropV = Math.clamp(cropOffset + (int) Math.round((player.getZ() - ClientMinimapState.sampledCenterZ()) * imagePixelsPerBlock),
+                    0, ClientTerrainSampler.IMAGE_SIZE - cropSize);
+            blitLeft = left;
+            blitTop = top;
+        }
 
         for (int row = 0; row < SIZE; row++) {
             int half = circleHalfWidthAt(radius, row - radius);
@@ -364,7 +379,7 @@ public final class MinimapOverlay implements GuiLayer {
                 guiGraphics.pose().pushMatrix();
                 guiGraphics.pose().rotateAbout(rotationRadians, cx, cz);
             }
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ClientMinimapState.textureId(), blitLeft, blitTop, cropOffset, cropOffset,
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ClientMinimapState.textureId(), blitLeft, blitTop, cropU, cropV,
                     SIZE, SIZE, cropSize, cropSize,
                     ClientTerrainSampler.IMAGE_SIZE, ClientTerrainSampler.IMAGE_SIZE);
             if (autoRotate) {
@@ -510,10 +525,19 @@ public final class MinimapOverlay implements GuiLayer {
         if (ClientWyrldPieceState.present()) {
             BlockPos min = ClientWyrldPieceState.min();
             BlockPos max = ClientWyrldPieceState.maxExclusive();
-            centerX = (min.getX() + max.getX()) / 2;
-            centerZ = (min.getZ() + max.getZ()) / 2;
-            int halfWidth = (max.getX() - min.getX()) / 2;
-            int halfLength = (max.getZ() - min.getZ()) / 2;
+            // Centered on the PLAYER, not the instance's own middle -- real live bug, 2026-11-30:
+            // once Tunnels started scaling with their real door layout (TinyWyrlds'
+            // ShapedTunnelPlanner) an instance could span hundreds of blocks, and a whole-instance
+            // sample (a) dropped to several blocks per pixel and (b) left the player far from the
+            // image center, outside drawTerrainTexture's centered zoom crop entirely -- a black
+            // minimap with only a sliver of the instance's middle at one edge. A fixed
+            // IMAGE_SIZE/2 radius is exactly 1 block/pixel, which is also what every small room
+            // already got before (ClientTerrainSampler's scaleBlocksFor floor clamped them up to
+            // it), so small instances look identical. Still clipped to the instance's own bounds.
+            centerX = player.getBlockX();
+            centerZ = player.getBlockZ();
+            int halfWidth = ClientTerrainSampler.IMAGE_SIZE / 2 - WYRLD_ROOM_VIEW_MARGIN_BLOCKS;
+            int halfLength = halfWidth;
             // Deliberately NOT divided by any zoom factor here -- found 2026-11-13, a real live
             // regression: halving this real-world sample radius collided with ClientTerrainSampler's
             // existing scaleBlocksFor floor of 1 block/pixel against the fixed 128x128 image grid.
